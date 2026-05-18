@@ -39,9 +39,38 @@ def _capture_png(region: list[int] | None = None) -> bytes:
         return buf.getvalue()
 
 
+def _vram_free_gb() -> float | None:
+    """Return free VRAM in GB, or None if pynvml unavailable."""
+    try:
+        import pynvml  # noqa: PLC0415
+        pynvml.nvmlInit()
+        h = pynvml.nvmlDeviceGetHandleByIndex(0)
+        info = pynvml.nvmlDeviceGetMemoryInfo(h)
+        return info.free / 1_073_741_824
+    except Exception:  # noqa: BLE001
+        return None
+
+
 async def capture_and_query(region: list[int] | None = None,
                             query: str | None = None) -> dict[str, Any]:
-    """Take a screenshot, send it to LLaVA via Ollama, return its description."""
+    """Take a screenshot, send it to LLaVA via Ollama, return its description.
+
+    VRAM note: llava:7b Q4 requires ~4.3 GB on top of whatever Ollama already
+    has resident (Qwen3 = ~5.6 GB). RTX 4060 has 8 GB total. Ollama auto-swaps
+    models, so the risk is an in-process aux model (BGE-M3/HHEM) plus both
+    Ollama models being hot simultaneously. We check free headroom and abort
+    early if < 1.5 GB to give Ollama room to swap safely.
+    """
+    free = _vram_free_gb()
+    if free is not None and free < 1.5:
+        return {
+            "ok": False,
+            "error": (
+                f"Insufficient VRAM: {free:.1f} GB free. "
+                "Wait for the current model operation to complete before taking a screenshot."
+            ),
+        }
+
     try:
         png = _capture_png(region)
     except Exception as exc:  # noqa: BLE001

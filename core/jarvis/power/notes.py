@@ -35,7 +35,29 @@ def list_vaults() -> dict[str, Any]:
     return {"vaults": vaults, "count": len(vaults)}
 
 
+def _vram_free_gb() -> float | None:
+    try:
+        import pynvml  # noqa: PLC0415
+        pynvml.nvmlInit()
+        h = pynvml.nvmlDeviceGetHandleByIndex(0)
+        info = pynvml.nvmlDeviceGetMemoryInfo(h)
+        return info.free / 1_073_741_824
+    except Exception:  # noqa: BLE001
+        return None
+
+
 async def index_vault(vault_path: str) -> dict[str, Any]:
+    # BGE-M3 requires ~1.5 GB VRAM. Check headroom before loading embeddings.
+    free = _vram_free_gb()
+    if free is not None and free < 1.5:
+        return {
+            "ok": False,
+            "error": (
+                f"Insufficient VRAM for BGE-M3 embedding: {free:.1f} GB free, need ≥1.5 GB. "
+                "Wait for the current model operation to complete."
+            ),
+        }
+
     p = Path(vault_path).expanduser().resolve()
     if not p.exists() or not p.is_dir():
         return {"ok": False, "error": f"Vault directory not found: {p}"}

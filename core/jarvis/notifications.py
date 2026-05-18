@@ -103,7 +103,15 @@ async def publish(kind: str, title: str, body: str,
         try:
             NOTIFICATION_QUEUE.put_nowait(note)
         except asyncio.QueueFull:
-            log.warning("Notification queue full — dropping: %s", title)
+            # Drop the oldest item to make room for the newest
+            try:
+                NOTIFICATION_QUEUE.get_nowait()
+            except asyncio.QueueEmpty:
+                pass
+            try:
+                NOTIFICATION_QUEUE.put_nowait(note)
+            except asyncio.QueueFull:
+                log.warning("Notification queue full even after drop — skipping: %s", title)
     if native:
         _native_notify(note)
     return note
@@ -169,7 +177,7 @@ def _native_notify(note: dict) -> None:
             timeout=8,
         )
     except Exception as exc:  # noqa: BLE001
-        log.debug("Native notification skipped (%s) — toast still fires", exc)
+        log.warning("Native notification failed (non-critical, toast still fires): %s", exc)
 
 
 # ---------------------------------------------------------------------------

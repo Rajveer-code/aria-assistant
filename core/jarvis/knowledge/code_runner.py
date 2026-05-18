@@ -22,8 +22,16 @@ from core.jarvis.registry import ARIATool, register
 
 log = logging.getLogger(__name__)
 
+_FORBIDDEN = [
+    "import os", "import sys", "import subprocess", "import socket",
+    "import shutil", "import pathlib", "import ctypes", "import importlib",
+    "__import__", "open(", "exec(", "eval(", "compile(",
+    "globals(", "locals(", "vars(", "getattr(", "setattr(",
+    "builtins", "__builtins__",
+]
+
 _PREAMBLE = textwrap.dedent("""
-import io, sys, json, os
+import io, sys, json
 sys.stdout = io.StringIO()
 sys.stderr = io.StringIO()
 _RESULT = None
@@ -41,6 +49,10 @@ print("__ERR__", sys.stderr.getvalue(), file=sys.__stderr__)
 def run(code: str, timeout_s: int = 8) -> dict[str, Any]:
     if not code or len(code) > 50_000:
         return {"ok": False, "error": "Code empty or too long (>50k chars)."}
+
+    for pattern in _FORBIDDEN:
+        if pattern in code:
+            return {"ok": False, "error": f"Forbidden pattern: {pattern!r}"}
 
     # Indent user code to live inside the try-block
     indented = textwrap.indent(code.rstrip(), "    ")

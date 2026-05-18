@@ -84,6 +84,8 @@ def open_target(target: str, kind: str = "app") -> dict[str, Any]:
         return {"ok": False, "error": "Empty target."}
 
     if kind == "url":
+        if not (target.startswith("http://") or target.startswith("https://")):
+            return {"ok": False, "error": "Only http:// and https:// URLs are allowed."}
         try:
             webbrowser.open(target, new=2)
             return {"ok": True, "kind": "url", "target": target}
@@ -94,28 +96,35 @@ def open_target(target: str, kind: str = "app") -> dict[str, Any]:
         f = _find_file(target)
         if not f:
             return {"ok": False, "error": f"File not found: {target}"}
+        # Constrain to user home or project roots — prevent path traversal
+        allowed_roots = (Path.home(), Path("D:/Projects"), Path.cwd())
+        resolved = f.resolve()
+        if not any(str(resolved).lower().startswith(str(r.resolve()).lower()) for r in allowed_roots):
+            return {"ok": False, "error": f"Path {resolved!r} is outside allowed directories."}
         try:
-            os.startfile(str(f))  # Windows-native, falls back below
-            return {"ok": True, "kind": "file", "target": str(f)}
+            os.startfile(str(resolved))  # Windows-native, falls back below
+            return {"ok": True, "kind": "file", "target": str(resolved)}
         except AttributeError:
             try:
-                subprocess.Popen(["xdg-open", str(f)])
-                return {"ok": True, "kind": "file", "target": str(f)}
+                subprocess.Popen(["xdg-open", str(resolved)])
+                return {"ok": True, "kind": "file", "target": str(resolved)}
             except Exception as exc:  # noqa: BLE001
-                return {"ok": False, "error": str(exc), "target": str(f)}
+                return {"ok": False, "error": str(exc), "target": str(resolved)}
         except Exception as exc:  # noqa: BLE001
-            return {"ok": False, "error": str(exc), "target": str(f)}
+            return {"ok": False, "error": str(exc), "target": str(resolved)}
 
-    # kind == app (default)
+    # kind == app (default) — only allow entries in _APP_ALIASES
+    key = target.lower().strip()
+    if key not in _APP_ALIASES:
+        return {
+            "ok": False,
+            "error": f"App {target!r} not in allowed list: {sorted(_APP_ALIASES.keys())}",
+            "hint": "Add an entry to launcher._APP_ALIASES to enable this app.",
+        }
     cmd = _find_app(target)
     if not cmd:
-        # Last resort: try shutil.which on the raw target
-        path = shutil.which(target)
-        if path:
-            cmd = [path]
-    if not cmd:
-        return {"ok": False, "error": f"App not found: {target}",
-                "hint": "Add to PATH or register an alias in launcher._APP_ALIASES"}
+        return {"ok": False, "error": f"App {target!r} is in the allowlist but was not found on PATH.",
+                "hint": f"Install the app or add it to PATH."}
     try:
         subprocess.Popen(cmd, shell=False)
         return {"ok": True, "kind": "app", "cmd": cmd}

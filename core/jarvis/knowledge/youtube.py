@@ -34,13 +34,23 @@ async def summarize(url: str, max_chars: int = 4000) -> dict[str, Any]:
                 "url": url}
 
     try:
-        from youtube_transcript_api import YouTubeTranscriptApi  # noqa: PLC0415
+        from youtube_transcript_api import (  # noqa: PLC0415
+            YouTubeTranscriptApi,
+            TranscriptsDisabled,
+            NoTranscriptFound,
+        )
         try:
-            transcript_obj = YouTubeTranscriptApi.get_transcript(vid)
+            transcript_obj = YouTubeTranscriptApi.get_transcript(
+                vid, languages=["en", "en-US", "en-GB"]
+            )
+        except TranscriptsDisabled:
+            return {"ok": False, "error": "Transcripts are disabled for this video.", "video_id": vid}
+        except NoTranscriptFound:
+            return {"ok": False, "error": "No English transcript available for this video.", "video_id": vid}
         except Exception as exc:  # noqa: BLE001
-            return {"ok": False, "error": f"No transcript: {exc}", "video_id": vid}
-    except Exception:  # noqa: BLE001
-        return {"ok": False, "error": "youtube-transcript-api not installed", "video_id": vid}
+            return {"ok": False, "error": f"Could not fetch transcript: {exc}", "video_id": vid}
+    except ImportError:
+        return {"ok": False, "error": "youtube-transcript-api not installed. Run: pip install youtube-transcript-api", "video_id": vid}
 
     transcript = " ".join(seg.get("text", "") for seg in transcript_obj)
     transcript = re.sub(r"\s+", " ", transcript).strip()

@@ -24,6 +24,9 @@ log = logging.getLogger(__name__)
 _LOCK = threading.Lock()
 _CACHE: dict[str, Any] | None = None
 
+_MAX_KEYS = 500
+_MAX_VALUE_LEN = 5_000  # chars when serialised
+
 
 def _path() -> Path:
     return Path(settings.memory_path).expanduser().resolve()
@@ -72,8 +75,18 @@ def get(key: str, default: Any = None) -> Any:
 
 def patch(key: str, value: Any) -> dict[str, Any]:
     """Set one key. Returns the full updated dict."""
+    serialised = value if isinstance(value, str) else __import__("json").dumps(value)
+    if len(str(serialised)) > _MAX_VALUE_LEN:
+        raise ValueError(
+            f"Value too long ({len(str(serialised))} chars). Max: {_MAX_VALUE_LEN}"
+        )
     with _LOCK:
-        _load()[key] = value
+        m = _load()
+        if len(m) >= _MAX_KEYS and key not in m:
+            raise ValueError(
+                f"Memory full ({_MAX_KEYS} keys). Delete some keys before adding new ones."
+            )
+        m[key] = value
         _persist()
         return dict(_CACHE or {})
 

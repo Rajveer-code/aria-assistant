@@ -28,8 +28,13 @@ async def search(q: str, limit: int = 10) -> dict[str, Any]:
                                       follow_redirects=True) as client:
             r = await client.post("https://duckduckgo.com/html/",
                                   data={"q": q})
-            r.raise_for_status()
-            html = r.text
+        if r.status_code == 202:
+            return {"ok": False, "error": "DuckDuckGo rate-limited. Try again in 30 seconds.", "results": []}
+        if r.status_code != 200:
+            return {"ok": False, "error": f"Search returned HTTP {r.status_code}.", "results": []}
+        html = r.text
+    except httpx.TimeoutException:
+        return {"ok": False, "error": "Search timed out. Check internet connection.", "results": []}
     except Exception as exc:  # noqa: BLE001
         log.warning("DuckDuckGo fetch failed: %s", exc)
         return {"ok": False, "error": str(exc), "results": []}

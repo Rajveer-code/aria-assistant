@@ -189,7 +189,10 @@ def memory_replace(data: dict) -> dict:
 @router.patch("/memory")
 def memory_patch(req: MemoryPatch) -> dict:
     from core.jarvis import memory as m  # noqa: PLC0415
-    return {"memory": m.patch(req.key, req.value)}
+    try:
+        return {"memory": m.patch(req.key, req.value)}
+    except ValueError as exc:
+        raise HTTPException(400, detail=str(exc)) from exc
 
 
 # ---------------------------------------------------------------------------

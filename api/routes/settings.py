@@ -36,6 +36,18 @@ _RESTART_KEYS = {
 # Keys NEVER returned (paths to secrets, internal). None currently — placeholder.
 _REDACTED_KEYS: set[str] = set()
 
+# Explicit allowlist for PATCH — only user-facing preference keys.
+# Internal paths (audit_db_path, qdrant_path, memory_path, etc.) are intentionally
+# excluded; redirecting them could silently corrupt data or bypass audit logging.
+_PATCHABLE_KEYS = {
+    "default_city", "weather_units",
+    "clipboard_poll_ms", "clipboard_history_max", "clipboard_enabled",
+    "wake_phrase",
+    "llava_model", "llm_primary",
+    "rss_poll_interval_s",
+    "notification_queue_size",
+}
+
 
 class SettingPatch(BaseModel):
     key: str
@@ -89,9 +101,12 @@ def get_settings() -> dict:
 
 @router.patch("")
 def patch_setting(req: SettingPatch) -> dict:
-    valid = _valid_keys()
-    if req.key not in valid:
-        raise HTTPException(400, f"Unknown setting key: {req.key!r}")
+    if req.key not in _PATCHABLE_KEYS:
+        raise HTTPException(
+            403,
+            detail=f"Key {req.key!r} is read-only or does not exist. "
+                   f"Patchable keys: {sorted(_PATCHABLE_KEYS)}",
+        )
     overrides = _read_overrides()
     overrides[req.key] = req.value
     _write_overrides(overrides)

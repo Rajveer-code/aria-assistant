@@ -26,6 +26,7 @@ silero-vad>=5.0
 # Wake
 openwakeword>=0.6
 mediapipe>=0.10
+pyaudio>=0.2.14
 
 # Agent
 smolagents>=1.0
