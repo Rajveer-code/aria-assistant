@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import AuditCanvas from './three/AuditCanvas.jsx';
 import { initScroll, destroyScroll } from './lib/scroll.js';
 import {
   startScrollObserver,
@@ -37,6 +38,9 @@ export default function App() {
 
   return (
     <>
+      {/* Single shared WebGL world */}
+      <AuditCanvas />
+
       {/* Brand mark */}
       <div className="brand">
         <span className="brand__name">ARIA</span>
