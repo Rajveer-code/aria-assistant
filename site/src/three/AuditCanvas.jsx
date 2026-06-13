@@ -12,12 +12,12 @@ import { prefersReducedMotion } from '../lib/reducedMotion.js';
 
 // Device tier — fewer particles on small / touch devices.
 function particleCount() {
-  if (typeof window === 'undefined') return 700;
+  if (typeof window === 'undefined') return 560;
   const w = window.innerWidth;
   const touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-  if (w < 640 || touch) return 380;
-  if (w < 1100) return 650;
-  return 950;
+  if (w < 640 || touch) return 300;
+  if (w < 1100) return 500;
+  return 720;
 }
 
 export default function AuditCanvas() {

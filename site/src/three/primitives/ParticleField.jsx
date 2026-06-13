@@ -35,7 +35,7 @@ export default function ParticleField({ count = 900, spread = 9, color = '#9FB2C
       uPixelRatio: { value: Math.min(2, typeof window !== 'undefined' ? window.devicePixelRatio : 1) },
       uColor: { value: new THREE.Color(color) },
       uColorHot: { value: new THREE.Color(hot) },
-      uOpacity: { value: 0.9 },
+      uOpacity: { value: 0.62 },
     }),
     [spread, color, hot]
   );
