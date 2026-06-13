@@ -1,0 +1,42 @@
+/* ============================================================
+   ARIA — Evidence: data table, coverage radar, stat callouts
+   ============================================================ */
+
+.evidence__grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 18px; margin-top: 12px; align-items: stretch; }
+.evidence__table, .evidence__radar { padding: 22px; display: flex; align-items: center; justify-content: center; }
+
+/* ---- table ---- */
+.dtable-wrap { width: 100%; overflow-x: auto; }
+.dtable { width: 100%; border-collapse: collapse; font-family: var(--font-mono); }
+.dtable th, .dtable td { padding: 10px 12px; text-align: center; border-bottom: 1px solid var(--grid-line); }
+.dtable thead th { font-size: 10.5px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-3); font-weight: 500; vertical-align: bottom; }
+.dtable tbody th[scope='row'] { text-align: left; font-size: 12px; color: var(--ink-1); font-weight: 500; }
+.dtable td { font-size: 14px; }
+.cov--full { color: var(--good); }
+.cov--partial { color: var(--warn); }
+.cov--none { color: var(--ink-5); }
+.dtable__self { background: var(--accent-bg); }
+.dtable thead .dtable__self { color: var(--accent); font-weight: 600; }
+.dtable__lat td, .dtable__lat th { border-bottom: none; padding-top: 14px; }
+.dtable__lat .t-mono-num { color: var(--ink-1); font-size: 13px; }
+.dtable__unit { color: var(--ink-4); font-size: 10px; }
+
+/* ---- radar ---- */
+.radar { margin: 0; width: 100%; max-width: 360px; }
+.radar svg { width: 100%; height: auto; }
+.radar__legend { display: flex; flex-wrap: wrap; gap: 10px 14px; justify-content: center; margin-top: 12px; }
+.radar__legend-item { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 10px; color: var(--ink-3); }
+.radar__swatch { width: 9px; height: 9px; border-radius: 2px; }
+
+/* ---- stat callouts ---- */
+.evidence__stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 22px; }
+.evidence__stat { padding: 24px; background: color-mix(in srgb, var(--panel) 82%, transparent); border: 1px solid var(--grid-line-strong); border-radius: var(--r-lg); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.evidence__stat:first-child { border-color: color-mix(in srgb, var(--ax-equity) 45%, var(--grid-line-strong)); }
+.evidence__stat-v { font-family: var(--font-mono); font-size: clamp(1.8rem, 3.4vw, 2.6rem); font-weight: 600; color: var(--accent); line-height: 1; }
+.evidence__stat:first-child .evidence__stat-v { color: var(--ax-equity); }
+.evidence__stat-k { font-size: 0.84rem; color: var(--ink-2); line-height: 1.45; margin-top: 12px; }
+
+@media (max-width: 900px) {
+  .evidence__grid { grid-template-columns: 1fr; }
+  .evidence__stats { grid-template-columns: 1fr; }
+}

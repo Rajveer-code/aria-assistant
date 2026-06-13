@@ -32,10 +32,15 @@ export default function Pentagon() {
 
       const pulse = 0.85 + Math.sin(t * 1.6 + i) * 0.12;
       const ex = 1 + world.examine * 0.8;
-      m.scale.setScalar(pulse * ex * (0.9 + world.nodeGlow * 0.3));
+      // The equity node pops on an alarm flash.
+      const pop = i === EQUITY_INDEX ? 1 + world.alarmFlash * 0.6 : 1;
+      m.scale.setScalar(pulse * ex * pop * (0.9 + world.nodeGlow * 0.3));
 
-      // Equity reddens under drift stress; others tint mildly.
-      const stress = i === EQUITY_INDEX ? world.stress : world.stress * 0.4;
+      // Equity reddens under drift stress and on trial alarm; others tint mildly.
+      const stress =
+        i === EQUITY_INDEX
+          ? Math.min(1, world.stress + world.alarmFlash)
+          : world.stress * 0.4;
       tmp.copy(AXIS_COLORS[i]).lerp(ALARM, stress);
       m.material.color.copy(tmp);
       m.material.emissive.copy(tmp);

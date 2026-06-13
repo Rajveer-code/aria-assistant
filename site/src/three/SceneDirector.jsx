@@ -128,6 +128,9 @@ export default function SceneDirector() {
       world.scanPhase = (world.scanPhase + d * 0.55) % 1;
     }
 
+    // Transient equity-alarm pulse (fired by the Stand-Trial widget) decays away.
+    world.alarmFlash = damp(world.alarmFlash, 0, 2.2, d);
+
     // ---- Drift act: emotional destabilise -> alarm -> recover ----
     if (act === 4) {
       const buildup = smoothstep(0.12, 0.5, actProgress);

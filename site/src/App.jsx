@@ -8,6 +8,15 @@ import {
   ACTS,
 } from './lib/useScrollProgress.js';
 
+import HeroSection from './sections/HeroSection.jsx';
+import GapSection from './sections/GapSection.jsx';
+import AxesSection from './sections/AxesSection.jsx';
+import TrialSection from './sections/TrialSection.jsx';
+import DriftSection from './sections/DriftSection.jsx';
+import EvidenceSection from './sections/EvidenceSection.jsx';
+import SovereigntySection from './sections/SovereigntySection.jsx';
+import CloseSection from './sections/CloseSection.jsx';
+
 const ACT_LABELS = {
   hero: 'Examination',
   gap: 'The Gap',
@@ -38,15 +47,12 @@ export default function App() {
 
   return (
     <>
-      {/* Single shared WebGL world */}
       <AuditCanvas />
 
-      {/* Brand mark */}
       <div className="brand">
         <span className="brand__name">ARIA</span>
       </div>
 
-      {/* Status HUD */}
       <div className="hud" role="status" aria-live="off">
         <span className="hud__dot" />
         <span className="t-tiny" style={{ letterSpacing: '0.16em' }}>
@@ -58,7 +64,6 @@ export default function App() {
         </span>
       </div>
 
-      {/* Act navigation rail */}
       <nav className="railz" aria-label="Section navigation">
         {ACTS.map((id, i) => (
           <button
@@ -72,18 +77,15 @@ export default function App() {
         ))}
       </nav>
 
-      {/* Act sections (placeholders — filled per act in later tasks) */}
       <main>
-        {ACTS.map((id) => (
-          <section key={id} id={id} className="act" data-act={id}>
-            <div className="wrap">
-              <span className="t-label">{ACT_LABELS[id]}</span>
-              <h2 className="display-md" style={{ marginTop: 12 }}>
-                {id}
-              </h2>
-            </div>
-          </section>
-        ))}
+        <HeroSection />
+        <GapSection />
+        <AxesSection />
+        <TrialSection />
+        <DriftSection />
+        <EvidenceSection />
+        <SovereigntySection />
+        <CloseSection />
       </main>
     </>
   );
