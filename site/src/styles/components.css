@@ -140,7 +140,10 @@
 
 @media (max-width: 720px) {
   .railz, .brand { display: none; }
-  .hud { top: 12px; right: 12px; padding: 7px 10px; }
+  .hud { top: 12px; right: 12px; padding: 7px 10px; gap: 9px; }
+}
+@media (max-width: 560px) {
+  .hud__label { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -55,10 +55,10 @@ export default function App() {
 
       <div className="hud" role="status" aria-live="off">
         <span className="hud__dot" />
-        <span className="t-tiny" style={{ letterSpacing: '0.16em' }}>
+        <span className="hud__label t-tiny" style={{ letterSpacing: '0.16em' }}>
           AUDIT&nbsp;ACTIVE
         </span>
-        <span className="hud__sep" />
+        <span className="hud__sep hud__label" />
         <span className="t-mono-num" style={{ fontSize: 12 }}>
           {String(act + 1).padStart(2, '0')}/{String(ACTS.length).padStart(2, '0')}
         </span>

@@ -10,6 +10,16 @@ export default defineConfig({
   build: {
     target: 'es2020',
     sourcemap: false,
+    chunkSizeWarningLimit: 1200,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          three: ['three'],
+          r3f: ['@react-three/fiber', '@react-three/drei', '@react-three/postprocessing'],
+          motion: ['gsap', 'lenis', 'framer-motion'],
+        },
+      },
+    },
   },
   test: {
     environment: 'jsdom',

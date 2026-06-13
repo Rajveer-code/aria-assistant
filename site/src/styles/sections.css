@@ -214,3 +214,17 @@
   .hero__ticker { grid-template-columns: 1fr; }
   .hero__ticker-cell { border-right: none; }
 }
+
+/* Touch devices have no hover — reveal axis detail by default */
+@media (hover: none) {
+  .axiscard__blurb { max-height: 220px; opacity: 1; }
+  .axiscard::before { transform: scaleX(1); }
+}
+
+/* Reduced motion: never hide content behind motion/hover; keep the full argument */
+@media (prefers-reduced-motion: reduce) {
+  .axiscard__blurb { max-height: 220px; opacity: 1; transition: none; }
+  .axiscard::before { transform: scaleX(1); }
+  .scrollcue__line { animation: none; }
+  .axiscard:hover, .axiscard:focus-within { transform: none; }
+}
