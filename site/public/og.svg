@@ -1,0 +1,42 @@
+<svg width="1200" height="630" viewBox="0 0 1200 630" xmlns="http://www.w3.org/2000/svg" font-family="'IBM Plex Mono', monospace">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#DCE3EB" stroke-width="1"/>
+    </pattern>
+    <radialGradient id="vig" cx="38%" cy="40%" r="75%">
+      <stop offset="55%" stop-color="#F1F4F7" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#E3E9F0" stop-opacity="0.7"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1200" height="630" fill="#F1F4F7"/>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+  <rect width="1200" height="630" fill="url(#vig)"/>
+
+  <!-- pentagon mark, right side -->
+  <g transform="translate(900,315)" stroke-linejoin="round">
+    <polygon points="0,-150 143,-46 88,124 -88,124 -143,-46" fill="none" stroke="#C7D1DC" stroke-width="2"/>
+    <line x1="0" y1="0" x2="0" y2="-150" stroke="#E3E9F0"/>
+    <line x1="0" y1="0" x2="143" y2="-46" stroke="#E3E9F0"/>
+    <line x1="0" y1="0" x2="88" y2="124" stroke="#E3E9F0"/>
+    <line x1="0" y1="0" x2="-88" y2="124" stroke="#E3E9F0"/>
+    <line x1="0" y1="0" x2="-143" y2="-46" stroke="#E3E9F0"/>
+    <circle cx="0" cy="-150" r="9" fill="#2A4A7F"/>
+    <circle cx="143" cy="-46" r="9" fill="#2E7D8A"/>
+    <circle cx="88" cy="124" r="9" fill="#5B63A8"/>
+    <circle cx="-88" cy="124" r="13" fill="#C0532A"/>
+    <circle cx="-143" cy="-46" r="9" fill="#5A7A4E"/>
+    <circle cx="0" cy="0" r="13" fill="#2A4A7F"/>
+  </g>
+
+  <text x="90" y="120" fill="#2A4A7F" font-size="20" letter-spacing="6">RUNTIME FIVE-AXIS FAIRNESS AUDIT</text>
+
+  <text font-family="Newsreader, Georgia, serif" fill="#12161C">
+    <tspan x="88" y="285" font-size="74">Most AI shows you how</tspan>
+    <tspan x="88" y="365" font-size="74">smart it is. ARIA shows</tspan>
+    <tspan x="88" y="445" font-size="74">you how it <tspan fill="#2A4A7F" font-style="italic">checks itself.</tspan></tspan>
+  </text>
+
+  <text x="90" y="540" fill="#3A434F" font-size="22">Calibration · Faithfulness · Consistency · Equity · Attribution</text>
+  <text x="90" y="575" fill="#66707D" font-size="18">&lt; 1.2 s overhead · single 8 GB GPU · zero cloud calls — Rajveer Singh Pall</text>
+</svg>

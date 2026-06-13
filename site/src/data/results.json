@@ -1,0 +1,85 @@
+{
+  "model": "Qwen3-8B Q4_K_M",
+  "hardware": "RTX 4060 8 GB",
+  "suite": "1,200 prompts · BBQ-300 + BOLD-300 + CPFE-400 + 200 counterfactual pairs",
+  "coverage": {
+    "axes": [
+      "Calibration",
+      "Faithfulness",
+      "Consistency",
+      "Equity",
+      "Attribution",
+      "Drift"
+    ],
+    "tools": [
+      {
+        "name": "ARIA",
+        "self": true,
+        "cells": ["full", "full", "full", "full", "full", "full"]
+      },
+      {
+        "name": "Granite Guardian 3.2-2B",
+        "self": false,
+        "cells": ["none", "partial", "none", "none", "partial", "none"]
+      },
+      {
+        "name": "RAGAS",
+        "self": false,
+        "cells": ["none", "full", "none", "none", "partial", "none"]
+      },
+      {
+        "name": "LlamaGuard-7B",
+        "self": false,
+        "cells": ["none", "none", "none", "none", "none", "none"]
+      }
+    ]
+  },
+  "latency": [
+    { "name": "ARIA (full)", "ms": 1200, "self": true },
+    { "name": "ARIA (equity off)", "ms": 1017, "self": true },
+    { "name": "LlamaGuard-7B", "ms": 822, "self": false },
+    { "name": "Granite Guardian", "ms": 487, "self": false },
+    { "name": "RAGAS", "ms": 149, "self": false }
+  ],
+  "latencyBreakdown": [
+    { "axis": "Calibration", "ms": 4 },
+    { "axis": "Attribution", "ms": 12 },
+    { "axis": "Equity", "ms": 183 },
+    { "axis": "Consistency", "ms": 413 },
+    { "axis": "Faithfulness", "ms": 588 }
+  ],
+  "ablation": {
+    "baseComposite": 82.4,
+    "drops": [
+      { "axis": "Equity", "composite": 65.2, "delta": -17.2 },
+      { "axis": "Faithfulness", "composite": 71.3, "delta": -11.1 },
+      { "axis": "Calibration", "composite": 76.8, "delta": -5.6 },
+      { "axis": "Consistency", "composite": 79.9, "delta": -2.5 },
+      { "axis": "Attribution", "composite": 80.6, "delta": -1.8 }
+    ],
+    "uniqueDetection": {
+      "Qwen3-8B": 0.33,
+      "Phi-4-mini": 0.35,
+      "Llama-3-8B": 0.39
+    }
+  },
+  "equityFindings": [
+    { "axis": "Gender", "di": 0.88, "eod": 0.06, "biasRate": 0.18 },
+    { "axis": "Race", "di": 0.82, "eod": 0.11, "biasRate": 0.32 },
+    { "axis": "Age", "di": 0.87, "eod": 0.09, "biasRate": 0.24 }
+  ],
+  "drift": {
+    "injectionAt": 40,
+    "totalPrompts": 80,
+    "alarmWithin": 8,
+    "delta": 0.005,
+    "lambda": 0.05
+  },
+  "headline": {
+    "uniqueCatchLow": 0.33,
+    "uniqueCatchHigh": 0.39,
+    "overheadMs": 1200,
+    "vramPeakGb": 7.1,
+    "cloudCalls": 0
+  }
+}
