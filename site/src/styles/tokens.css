@@ -21,9 +21,9 @@
   /* ---- Ink (cool near-black scale) ---- */
   --ink-1: #12161C;
   --ink-2: #3A434F;
-  --ink-3: #66707D;
-  --ink-4: #95A0AD;
-  --ink-5: #B9C2CD;
+  --ink-3: #515B67;  /* AA on instrument-bg for small text */
+  --ink-4: #616B77;  /* AA on instrument-bg for small text */
+  --ink-5: #98A2AE;
 
   /* ---- Precision accent (brand ink-blue signal trace) ---- */
   --accent:      #2A4A7F;

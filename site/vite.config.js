@@ -9,7 +9,7 @@ export default defineConfig({
   plugins: [react(), glsl()],
   build: {
     target: 'es2020',
-    sourcemap: false,
+    sourcemap: true,
     chunkSizeWarningLimit: 1200,
     rollupOptions: {
       output: {

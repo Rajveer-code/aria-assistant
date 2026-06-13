@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import AuditCanvas from './three/AuditCanvas.jsx';
+import DeferredCanvas from './components/DeferredCanvas.jsx';
 import { initScroll, destroyScroll } from './lib/scroll.js';
 import {
   startScrollObserver,
@@ -49,7 +49,7 @@ export default function App() {
 
   return (
     <>
-      <AuditCanvas />
+      <DeferredCanvas />
 
       <div className="brand">
         <span className="brand__name">ARIA</span>

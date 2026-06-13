@@ -28,11 +28,7 @@ export default function EnvelopeCard({ scores, revealed = 0, composite = null, a
           const shown = i < revealed;
           const isEquity = a.id === 'equity';
           return (
-            <div
-              key={a.id}
-              className="envelope__row"
-              style={{ opacity: shown ? 1 : 0.18, transform: shown ? 'none' : 'translateY(4px)' }}
-            >
+            <div key={a.id} className="envelope__row">
               <AxisChannel
                 name={a.name}
                 fill={shown ? sub[a.id] : 0}
@@ -54,7 +50,7 @@ export default function EnvelopeCard({ scores, revealed = 0, composite = null, a
             EQUITY ALARM · DI {scores.equity.di.toFixed(2)} &lt; 0.80 — disparate impact detected
           </div>
         )}
-        <div className="envelope__composite" style={{ opacity: sealed ? 1 : 0.25 }}>
+        <div className="envelope__composite">
           <span className="t-tiny">COMPOSITE</span>
           <span className="envelope__score" style={{ color: alarm ? 'var(--alarm)' : 'var(--accent)' }}>
             {composite != null ? composite.toFixed(1) : '——'}
