@@ -6,7 +6,7 @@ export default function SovereigntySection() {
     <section id="sovereignty" className="act" data-act="sovereignty">
       <div className="wrap">
         <span className="eyebrow">
-          <span className="eyebrow__num">07 — SOVEREIGNTY</span>
+          <span className="eyebrow__num">08 — SOVEREIGNTY</span>
         </span>
 
         <h2 className="sov__lead">Your questions never leave your machine.</h2>

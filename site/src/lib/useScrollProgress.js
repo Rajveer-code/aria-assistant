@@ -11,6 +11,7 @@ export const ACTS = [
   'gap',
   'axes',
   'trial',
+  'meaning',
   'drift',
   'evidence',
   'sovereignty',

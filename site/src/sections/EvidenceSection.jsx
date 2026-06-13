@@ -14,7 +14,7 @@ export default function EvidenceSection() {
     <section id="evidence" className="act" data-act="evidence">
       <div className="wrap">
         <span className="eyebrow">
-          <span className="eyebrow__num">06 — THE EVIDENCE</span>
+          <span className="eyebrow__num">07 — THE EVIDENCE</span>
         </span>
 
         <h2 className="section-title">The only tool that covers all six.</h2>

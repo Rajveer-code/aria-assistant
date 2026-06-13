@@ -35,7 +35,7 @@ export default function CloseSection() {
     <section id="close" className="act close" data-act="close">
       <div className="wrap">
         <span className="eyebrow">
-          <span className="eyebrow__num">08 — INDEX</span>
+          <span className="eyebrow__num">09 — INDEX</span>
         </span>
 
         <div className="close__mark">ARIA</div>

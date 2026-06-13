@@ -20,6 +20,7 @@ export const world = {
   cameraY: 0,
   contract: 0, // 0 normal .. 1 collapsed to single node (close act)
   alarmFlash: 0, // transient equity-alarm pulse (set by the trial, decays)
+  boundary: 0, // sovereignty containment ring (0..1)
 };
 
 // Reset helper (used on teardown / reduced-motion).

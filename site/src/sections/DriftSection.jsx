@@ -9,7 +9,7 @@ export default function DriftSection() {
     <section id="drift" className="act" data-act="drift">
       <div className="wrap">
         <span className="eyebrow">
-          <span className="eyebrow__num">05 — DRIFT DETECTION · PAGE-HINKLEY</span>
+          <span className="eyebrow__num">06 — DRIFT DETECTION · PAGE-HINKLEY</span>
         </span>
 
         <h2 className="section-title">It doesn’t just check once.</h2>

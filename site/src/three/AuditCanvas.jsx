@@ -8,6 +8,8 @@ import Pentagon from './primitives/Pentagon.jsx';
 import Lattice from './primitives/Lattice.jsx';
 import ParticleField from './primitives/ParticleField.jsx';
 import Specimen from './primitives/Specimen.jsx';
+import Boundary from './primitives/Boundary.jsx';
+import Pulse from './primitives/Pulse.jsx';
 import { prefersReducedMotion } from '../lib/reducedMotion.js';
 
 // Device tier — fewer particles on small / touch devices.
@@ -54,6 +56,8 @@ export default function AuditCanvas() {
         <Lattice />
         <Pentagon />
         <Specimen />
+        <Boundary />
+        <Pulse />
         <ParticleField count={count} />
 
         <EffectComposer>

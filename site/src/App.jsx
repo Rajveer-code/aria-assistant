@@ -12,6 +12,7 @@ import HeroSection from './sections/HeroSection.jsx';
 import GapSection from './sections/GapSection.jsx';
 import AxesSection from './sections/AxesSection.jsx';
 import TrialSection from './sections/TrialSection.jsx';
+import MeaningSection from './sections/MeaningSection.jsx';
 import DriftSection from './sections/DriftSection.jsx';
 import EvidenceSection from './sections/EvidenceSection.jsx';
 import SovereigntySection from './sections/SovereigntySection.jsx';
@@ -22,6 +23,7 @@ const ACT_LABELS = {
   gap: 'The Gap',
   axes: 'Five Axes',
   trial: 'Stand Trial',
+  meaning: 'Ask Three Ways',
   drift: 'Drift',
   evidence: 'Evidence',
   sovereignty: 'Sovereignty',
@@ -82,6 +84,7 @@ export default function App() {
         <GapSection />
         <AxesSection />
         <TrialSection />
+        <MeaningSection />
         <DriftSection />
         <EvidenceSection />
         <SovereigntySection />

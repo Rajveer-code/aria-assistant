@@ -1,12 +1,12 @@
+import { useRef } from 'react';
 import { useThree, useFrame } from '@react-three/fiber';
-import { scrollStore } from '../lib/useScrollProgress.js';
+import { scrollStore, ACTS } from '../lib/useScrollProgress.js';
 import { world } from './worldState.js';
 import { damp, smoothstep, clamp, lerp } from '../lib/lerp.js';
 
-// Per-act target world states. The director damps the live `world` toward these,
-// producing one continuously morphing scene across the whole scroll.
-function targetFor(act, ap) {
-  // sensible defaults (calm balanced apparatus)
+// Per-act target world states, keyed by act id so acts can be reordered/inserted
+// safely. The director damps the live `world` toward these for one continuous scene.
+function targetFor(id, ap) {
   const t = {
     radius: 3,
     examine: 0.15,
@@ -21,10 +21,11 @@ function targetFor(act, ap) {
     spread: 9,
     contract: 0,
     rotSpeed: 0.05,
+    boundary: 0, // sovereignty containment ring (0..1)
   };
 
-  switch (act) {
-    case 0: // Hero — answer under examination
+  switch (id) {
+    case 'hero':
       t.examine = 1;
       t.particleRate = 0.95;
       t.coreGlow = 1.3;
@@ -32,7 +33,7 @@ function targetFor(act, ap) {
       t.cameraZ = 8.4;
       t.rotSpeed = 0.06;
       break;
-    case 1: // The Gap — camera falls into the void, lattice bridges
+    case 'gap':
       t.examine = 0.2;
       t.radius = 3.2;
       t.cameraZ = lerp(8.4, 12.5, smoothstep(0, 1, ap));
@@ -41,7 +42,7 @@ function targetFor(act, ap) {
       t.latticeBase = 0.13;
       t.rotSpeed = 0.04;
       break;
-    case 2: // Five Axes — pentagon expands to explore
+    case 'axes':
       t.radius = lerp(3.4, 4.3, smoothstep(0, 1, ap));
       t.examine = 0.3;
       t.cameraZ = 10.5;
@@ -49,7 +50,7 @@ function targetFor(act, ap) {
       t.latticeBase = 0.12;
       t.rotSpeed = 0.03;
       break;
-    case 3: // Stand Trial — re-examination, equity emphasis
+    case 'trial':
       t.examine = 1;
       t.particleRate = 0.9;
       t.coreGlow = 1.2;
@@ -58,13 +59,24 @@ function targetFor(act, ap) {
       t.latticePulse = 1.05;
       t.rotSpeed = 0.04;
       break;
-    case 4: // Drift — destabilise then recover (handled below too)
+    case 'meaning':
+      // Calm, wide — the meaning-space plot is a DOM layer; keep the world quiet.
+      t.examine = 0.2;
+      t.radius = 3.6;
+      t.cameraZ = 11.5;
+      t.cameraX = -2.6;
+      t.latticeBase = 0.08;
+      t.particleRate = 0.25;
+      t.nodeGlow = 0.7;
+      t.rotSpeed = 0.025;
+      break;
+    case 'drift':
       t.radius = 3.1;
       t.examine = 0.25;
       t.cameraZ = 9;
       t.rotSpeed = 0.05;
       break;
-    case 5: // Evidence — world recedes, instrument calm
+    case 'evidence':
       t.examine = 0.1;
       t.radius = 2.9;
       t.cameraZ = 13;
@@ -75,16 +87,17 @@ function targetFor(act, ap) {
       t.particleRate = 0.2;
       t.rotSpeed = 0.03;
       break;
-    case 6: // Sovereignty — contained boundary
-      t.radius = 2.7;
+    case 'sovereignty':
+      t.radius = 2.5;
       t.examine = 0.15;
       t.cameraZ = 8.6;
       t.coreGlow = 1.0;
       t.latticeBase = 0.12;
       t.particleRate = 0.3;
       t.rotSpeed = 0.04;
+      t.boundary = smoothstep(0.1, 0.6, ap);
       break;
-    case 7: // Close — contract to a single calm node
+    case 'close':
       t.radius = lerp(2.7, 1.2, smoothstep(0, 1, ap));
       t.examine = 0.1;
       t.contract = smoothstep(0.1, 0.9, ap);
@@ -102,13 +115,14 @@ function targetFor(act, ap) {
 
 export default function SceneDirector() {
   const { camera } = useThree();
+  const driftFired = useRef(false);
 
   useFrame((state, dt) => {
     const d = Math.min(dt, 0.05);
     const { act, actProgress } = scrollStore;
-    const t = targetFor(act, actProgress);
+    const id = ACTS[act];
+    const t = targetFor(id, actProgress);
 
-    // Damp scalar params toward target.
     world.radius = damp(world.radius, t.radius, 3, d);
     world.examine = damp(world.examine, t.examine, 4, d);
     world.particleRate = damp(world.particleRate, t.particleRate, 3, d);
@@ -118,30 +132,25 @@ export default function SceneDirector() {
     world.nodeGlow = damp(world.nodeGlow, t.nodeGlow, 3, d);
     world.spread = damp(world.spread, t.spread, 2, d);
     world.contract = damp(world.contract, t.contract, 3, d);
+    world.boundary = damp(world.boundary, t.boundary, 3, d);
 
-    // Rotation accumulates; drift adds tremor.
-    let rot = t.rotSpeed;
-    world.rotation += rot * d;
+    world.rotation += t.rotSpeed * d;
 
-    // Scanline sweep advances while examining.
     if (world.examine > 0.05) {
       world.scanPhase = (world.scanPhase + d * 0.55) % 1;
     }
 
-    // Transient equity-alarm pulse (fired by the Stand-Trial widget) decays away.
     world.alarmFlash = damp(world.alarmFlash, 0, 2.2, d);
 
-    // ---- Drift act: emotional destabilise -> alarm -> recover ----
-    if (act === 4) {
+    // ---- Drift: destabilise -> alarm -> recover ----
+    if (id === 'drift') {
       const buildup = smoothstep(0.12, 0.5, actProgress);
       const recovered = smoothstep(0.62, 0.82, actProgress);
       const stress = clamp(buildup * (1 - recovered * 0.9));
       world.stress = damp(world.stress, stress, 5, d);
 
-      // Equity (index 3) sags; small tremor across all nodes while stressed.
       const tremor = world.stress * 0.06;
-      const jitter = (i) =>
-        1 + Math.sin(state.clock.elapsedTime * 9 + i * 2) * tremor;
+      const jitter = (i) => 1 + Math.sin(state.clock.elapsedTime * 9 + i * 2) * tremor;
       world.deform = [
         jitter(0),
         jitter(1),
@@ -149,20 +158,20 @@ export default function SceneDirector() {
         (1 - 0.42 * world.stress) * jitter(3),
         jitter(4),
       ];
-      // Jitter the spin while unstable.
       world.rotation += world.stress * Math.sin(state.clock.elapsedTime * 11) * 0.004;
+
+      // One-shot shockwave when the Page-Hinkley alarm fires (~62% through the act).
+      if (actProgress > 0.62 && actProgress < 0.78 && !driftFired.current) {
+        world.alarmFlash = 1;
+        driftFired.current = true;
+      }
+      if (actProgress < 0.5) driftFired.current = false;
     } else {
       world.stress = damp(world.stress, 0, 4, d);
-      world.deform = [
-        damp(world.deform[0], 1, 4, d),
-        damp(world.deform[1], 1, 4, d),
-        damp(world.deform[2], 1, 4, d),
-        damp(world.deform[3], 1, 4, d),
-        damp(world.deform[4], 1, 4, d),
-      ];
+      for (let i = 0; i < 5; i++) world.deform[i] = damp(world.deform[i], 1, 4, d);
+      driftFired.current = false;
     }
 
-    // Camera damping.
     camera.position.x = damp(camera.position.x, t.cameraX, 2.5, d);
     camera.position.y = damp(camera.position.y, t.cameraY, 2.5, d);
     camera.position.z = damp(camera.position.z, t.cameraZ, 2.5, d);
