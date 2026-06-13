@@ -30,6 +30,24 @@
 
 ---
 
+## ✦ Website
+
+A dedicated scroll-driven web experience for ARIA lives in [`site/`](site/) — a
+single-page journey whose hero is the **audit process itself**. Two signature
+interactions: **Stand Trial** (pull a lever, swap a demographic surface form,
+watch the `AuditEnvelope` assemble until the equity alarm fires) and **Ask It
+Three Ways** (one question asked three ways, answers cluster by meaning or
+fracture as semantic entropy rises).
+
+**Live demo:** https://aria-assistant.vercel.app
+&nbsp;·&nbsp; **Run locally:** `cd site && npm install && npm run dev`
+
+Built with Vite · React · react-three-fiber · GSAP · custom GLSL. One shared
+WebGL world morphing across nine acts. Lighthouse Accessibility / Best-Practices /
+SEO all 100.
+
+---
+
 ## ✦ What makes ARIA different
 
 Most local AI setups are a chat box on top of Ollama. ARIA goes further on two axes:
