@@ -13,7 +13,7 @@ import asyncio
 import logging
 from typing import Any, Optional
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, File, Form, HTTPException, Query, UploadFile
 from pydantic import BaseModel, Field
 
 from config.settings import settings
@@ -273,6 +273,15 @@ def launcher_open(req: LauncherReq) -> dict:
 async def vision_screenshot(req: ScreenshotReq) -> dict:
     from core.jarvis.power import vision as v  # noqa: PLC0415
     return await v.capture_and_query(region=req.region, query=req.query)
+
+
+@router.post("/vision/analyze")
+async def vision_analyze(file: UploadFile = File(...),
+                         query: Optional[str] = Form(None)) -> dict:
+    """Analyze an uploaded image with LLaVA (file picker / drag-drop / clipboard)."""
+    from core.jarvis.power import vision as v  # noqa: PLC0415
+    data = await file.read()
+    return await v.analyze_image(data, query=query)
 
 
 @router.get("/github")

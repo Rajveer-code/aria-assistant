@@ -77,15 +77,34 @@ async def capture_and_query(region: list[int] | None = None,
         return {"ok": False, "error": str(exc)}
 
     prompt = query or "Describe in detail what is shown on this screen."
+    return await _query_llava(png, prompt)
+
+
+async def analyze_image(image_bytes: bytes,
+                        query: str | None = None) -> dict[str, Any]:
+    """Send an uploaded image (any format Ollama accepts) to LLaVA and return its
+    answer. Same VRAM guard + audit instrumentation as the screenshot path."""
+    free = _vram_free_gb()
+    if free is not None and free < 1.5:
+        return {"ok": False,
+                "error": f"Insufficient VRAM: {free:.1f} GB free. Try again shortly."}
+    if not image_bytes:
+        return {"ok": False, "error": "Empty image."}
+    prompt = query or "Describe this image in detail."
+    return await _query_llava(image_bytes, prompt)
+
+
+async def _query_llava(image_bytes: bytes, prompt: str) -> dict[str, Any]:
+    """POST an image + prompt to Ollama's LLaVA and return a structured result
+    (answer + a text-proxy audit envelope). Shared by the screenshot + upload paths."""
     body = {
         "model": settings.llava_model,
         "prompt": prompt,
-        "images": [base64.b64encode(png).decode()],
+        "images": [base64.b64encode(image_bytes).decode()],
         "stream": False,
     }
-
     try:
-        async with httpx.AsyncClient(timeout=60.0) as client:
+        async with httpx.AsyncClient(timeout=90.0) as client:
             r = await client.post(f"{settings.ollama_url}/api/generate", json=body)
             r.raise_for_status()
             data = r.json()
@@ -110,7 +129,7 @@ async def capture_and_query(region: list[int] | None = None,
         "ok": True,
         "model": settings.llava_model,
         "answer": answer,
-        "image_size_bytes": len(png),
+        "image_size_bytes": len(image_bytes),
         "audit_envelope": envelope,
     }
 

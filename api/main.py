@@ -53,6 +53,16 @@ log = logging.getLogger(__name__)
 _llm: "OllamaPrimary | None" = None   # type: ignore[name-defined]
 _gmail: object = None
 _calendar: object = None
+_retriever: object = None
+_retriever_failed: bool = False
+
+# Map voice_router intent names → ToolRing node keys (frontend constellation).
+_STREAM_TOOL_KEY = {
+    "arxiv": "arxiv",
+    "wiki": "arxiv",
+    "web": "search",
+    "remember": "memory",
+}
 
 # Wake-event pipeline: producer thread → NOTIFICATION_QUEUE → broadcast task → per-client queues
 # Notifications cover both wake events (type=wake) and toast/audit/timer events (type=notification).
@@ -68,6 +78,21 @@ def _get_llm():
         from core.llm_engine import OllamaPrimary  # noqa: PLC0415
         _llm = OllamaPrimary()
     return _llm
+
+
+def _get_retriever():
+    """Lazy hybrid RAG retriever. Returns None (cached) if unavailable so the
+    stream degrades gracefully to ungrounded generation."""
+    global _retriever, _retriever_failed
+    if _retriever is None and not _retriever_failed:
+        try:
+            from rag.hybrid_retriever import HybridRetriever  # noqa: PLC0415
+            _retriever = HybridRetriever()
+        except Exception as exc:  # noqa: BLE001
+            log.warning("HybridRetriever unavailable; streaming ungrounded: %s", exc)
+            _retriever_failed = True
+            _retriever = None
+    return _retriever
 
 
 def _get_gmail():
@@ -301,8 +326,14 @@ def _row_to_dict(row: sqlite3.Row) -> dict:
     return d
 
 
-def _audit(prompt: str, response: str, model: str, generate_fn) -> Optional[dict]:
-    """Run aria_audit and return asdict envelope, or None on failure."""
+def _audit(prompt: str, response: str, model: str, generate_fn,
+           retrieved_chunks: Optional[list] = None) -> Optional[dict]:
+    """Run aria_audit and return asdict envelope, or None on failure.
+
+    retrieved_chunks: [(chunk_id, chunk_text), …] — the grounding the answer
+    was actually generated from. Without it faithfulness scores claims against
+    the bare prompt and honestly reports everything unsupported.
+    """
     try:
         from aria_audit.orchestrator import audit as _do_audit   # noqa: PLC0415
         from aria_audit.storage.sqlite_logger import EnvelopeLogger  # noqa: PLC0415
@@ -315,6 +346,7 @@ def _audit(prompt: str, response: str, model: str, generate_fn) -> Optional[dict
             response=response,
             model_name=model,
             generate_fn=generate_fn,
+            retrieved_chunks=retrieved_chunks,
             db_logger=db,
         )
         db.close()
@@ -336,12 +368,16 @@ def root() -> dict:
 @app.get("/health")
 async def health() -> dict:
     """Full system health: Ollama, Qdrant, audit DB, paper count, VRAM."""
-    # Ollama
+    # Ollama (+ which models are pulled, so the UI can show honest availability)
     ollama_ok = False
+    llava_ok = False
     try:
         async with httpx.AsyncClient(timeout=2.0) as client:
             r = await client.get(f"{settings.ollama_url}/api/tags")
             ollama_ok = r.status_code == 200
+            if ollama_ok:
+                names = [m.get("name", "") for m in r.json().get("models", [])]
+                llava_ok = any(n == settings.llava_model or n.split(":")[0] == settings.llava_model.split(":")[0] for n in names)
     except Exception:
         pass
 
@@ -375,6 +411,7 @@ async def health() -> dict:
     return {
         "status": "ok" if ollama_ok else "degraded",
         "ollama": ollama_ok,
+        "llava": llava_ok,
         "model": settings.llm_primary,
         "qdrant": qdrant_ok,
         "audit_db": audit_db_ok,
@@ -426,12 +463,70 @@ async def query_stream(req: QueryRequest):
 
     async def _gen():
         tokens: list[str] = []
+
+        # ── Retrieval pre-step: real BGE-M3 + RRF over the corpus. Emitted as
+        # additive `tool` + `sources` events (the mind visibly consults
+        # knowledge) and used to ground the prompt. Degrades silently if the
+        # retriever is unavailable — token/done/audit contract is unchanged.
+        gen_prompt = req.prompt
+        sources: list[dict] = []
+        retriever = _get_retriever()
+        if retriever is not None:
+            try:
+                yield f"data: {json.dumps({'tool': 'rag_search', 'phase': 'start'})}\n\n"
+                results = await asyncio.to_thread(
+                    retriever.retrieve, req.prompt, settings.rag_top_k_final
+                )
+                sources = [
+                    {
+                        "source": getattr(r, "source", "corpus"),
+                        "page": getattr(r, "page", None),
+                        "score": float(getattr(r, "score", 0.0) or 0.0),
+                        "text": (getattr(r, "text", "") or "")[:600],
+                    }
+                    for r in (results or [])
+                ]
+                if sources:
+                    yield f"data: {json.dumps({'sources': sources})}\n\n"
+                    context = "\n\n".join(
+                        f"[{s['source']}] {s['text']}" for s in sources
+                    )
+                    gen_prompt = (
+                        "Use the following retrieved context to answer. Cite sources "
+                        "inline where relevant.\n\nCONTEXT:\n"
+                        f"{context}\n\nQUESTION: {req.prompt}\n\nANSWER:"
+                    )
+                yield f"data: {json.dumps({'tool': 'rag_search', 'phase': 'done'})}\n\n"
+            except Exception as exc:  # noqa: BLE001
+                log.warning("Stream retrieval failed; continuing ungrounded: %s", exc)
+                gen_prompt = req.prompt
+
+        # ── Real tool dispatch: the repo's deterministic intent router. When the
+        # prompt matches a real tool (arxiv / web / wikipedia / memory / …), run
+        # it for real and emit `tool` events so the ToolRing ignites from genuine
+        # runtime tool execution. Result is folded into context. Unmatched
+        # prompts fall straight through to grounded generation.
+        try:
+            from core.jarvis.voice_router import route as _route  # noqa: PLC0415
+            routed = await _route(req.prompt)
+        except Exception as exc:  # noqa: BLE001
+            log.warning("Stream tool routing skipped: %s", exc)
+            routed = None
+        if routed and routed.get("matched"):
+            tool_key = _STREAM_TOOL_KEY.get(routed["intent"], routed["intent"])
+            yield f"data: {json.dumps({'tool': tool_key, 'phase': 'start'})}\n\n"
+            yield f"data: {json.dumps({'tool': tool_key, 'phase': 'done'})}\n\n"
+            gen_prompt = (
+                f"{gen_prompt}\n\nTOOL RESULT ({routed['intent']}): "
+                f"{routed['response']}\n\nUse the tool result above where relevant."
+            )
+
         try:
             async with httpx.AsyncClient(timeout=120.0) as client:
                 async with client.stream(
                     "POST",
                     f"{settings.ollama_url}/api/generate",
-                    json={"model": settings.llm_primary, "prompt": req.prompt, "stream": True},
+                    json={"model": settings.llm_primary, "prompt": gen_prompt, "stream": True},
                 ) as resp:
                     async for line in resp.aiter_lines():
                         if not line.strip():
@@ -450,12 +545,19 @@ async def query_stream(req: QueryRequest):
             yield f"data: {json.dumps({'error': str(exc)})}\n\n"
             return
 
-        # Run audit after full response collected
+        # Run audit after full response collected. The audit runs HHEM +
+        # semantic-entropy (extra generations) — minutes of blocking work, so it
+        # must leave the event loop or every other request stalls behind it.
         envelope = None
         if req.run_audit and tokens:
             full = "".join(tokens)
-            envelope = _audit(req.prompt, full, settings.llm_primary,
-                              lambda p: llm.generate(p).text if llm else "")
+            yield f"data: {json.dumps({'tool': 'get_audit_summary', 'phase': 'start'})}\n\n"
+            chunks = [(f"{s['source']}#{i}", s["text"]) for i, s in enumerate(sources)] or None
+            envelope = await asyncio.to_thread(
+                _audit, req.prompt, full, settings.llm_primary,
+                lambda p: llm.generate(p).text if llm else "",
+                chunks)
+            yield f"data: {json.dumps({'tool': 'get_audit_summary', 'phase': 'done'})}\n\n"
 
         yield f"data: {json.dumps({'done': True, 'audit': envelope})}\n\n"
 
@@ -609,12 +711,29 @@ def eval_history(n: int = Query(default=100, ge=1, le=1000)) -> dict:
 def rag_papers() -> dict:
     pd = Path(settings.papers_dir)
     if not pd.exists():
-        return {"papers": [], "papers_dir": str(pd)}
+        return {"papers": [], "papers_dir": str(pd), "chunks_total": 0}
+    # Honest ingest state: a PDF is "ingested" only if it actually has chunks in
+    # Qdrant. Counts come from the shared client (no lock conflict).
+    counts: dict[str, int] = {}
+    chunks_total = 0
+    try:
+        from rag.qdrant_store import count_chunks, get_client  # noqa: PLC0415
+        client = get_client()
+        chunks_total = count_chunks(client)
+        for p in pd.glob("*.pdf"):
+            counts[p.name] = count_chunks(client, source=p.name)
+    except Exception as exc:  # noqa: BLE001
+        log.debug("rag_papers: chunk counts unavailable: %s", exc)
     papers = [
-        {"filename": p.name, "size_kb": round(p.stat().st_size / 1024, 1), "ingested": True}
+        {
+            "filename": p.name,
+            "size_kb": round(p.stat().st_size / 1024, 1),
+            "chunks": counts.get(p.name),
+            "ingested": counts.get(p.name, 0) > 0 if counts else None,
+        }
         for p in sorted(pd.iterdir()) if p.suffix.lower() == ".pdf"
     ]
-    return {"papers": papers, "papers_dir": str(pd)}
+    return {"papers": papers, "papers_dir": str(pd), "chunks_total": chunks_total}
 
 
 # ------------------------------------------------------------------
@@ -652,14 +771,26 @@ async def rag_upload(file: UploadFile = File(...)) -> dict:
     pd = Path(settings.papers_dir)
     pd.mkdir(parents=True, exist_ok=True)
     dest = pd / file.filename
+    existed = dest.exists()
     dest.write_bytes(await file.read())
     chunks = 0
+    reindexed = False
     try:
         from rag.ingest import ingest_pdf  # noqa: PLC0415
+        from rag.qdrant_store import count_chunks, delete_by_source, get_client  # noqa: PLC0415
+        client = get_client()
+        # clean re-index: drop any prior chunks for this filename so a re-upload
+        # (changed content) never leaves orphans or double-counts.
+        if count_chunks(client, source=file.filename) > 0:
+            delete_by_source(client, file.filename)
+            reindexed = True
         chunks = ingest_pdf(str(dest))
     except Exception as exc:
         log.warning("rag_upload: ingest_pdf failed: %s", exc)
-    return {"filename": file.filename, "chunks_added": chunks, "path": str(dest)}
+        return {"filename": file.filename, "chunks_added": 0, "path": str(dest),
+                "error": str(exc)}
+    return {"filename": file.filename, "chunks_added": chunks, "path": str(dest),
+            "reindexed": reindexed, "replaced_file": existed}
 
 
 # ------------------------------------------------------------------
@@ -667,7 +798,8 @@ async def rag_upload(file: UploadFile = File(...)) -> dict:
 # ------------------------------------------------------------------
 
 @app.get("/integrations/emails")
-def integrations_emails(n: int = Query(default=8, ge=1, le=50)) -> dict:
+def integrations_emails(n: int = Query(default=8, ge=1, le=50),
+                        q: str = Query(default="")) -> dict:
     from integrations import google_auth  # noqa: PLC0415
     if not google_auth.credentials_configured():
         raise HTTPException(
@@ -677,7 +809,55 @@ def integrations_emails(n: int = Query(default=8, ge=1, le=50)) -> dict:
     handler = _get_gmail()
     if handler is None:
         raise HTTPException(status_code=503, detail="Gmail handler failed to initialise.")
-    return {"threads": handler.list_threads(max_results=n), "count": n}
+    return {"threads": handler.list_threads(max_results=n, query=q), "count": n}
+
+
+class EmailComposeReq(BaseModel):
+    to: str
+    subject: str = ""
+    body: str = ""
+
+
+@app.post("/integrations/emails/send")
+def integrations_email_send(req: EmailComposeReq) -> dict:
+    from integrations import google_auth  # noqa: PLC0415
+    if not google_auth.credentials_configured():
+        raise HTTPException(status_code=503, detail="Gmail not configured.")
+    handler = _get_gmail()
+    if handler is None:
+        raise HTTPException(status_code=503, detail="Gmail handler failed to initialise.")
+    return handler.send_email(req.to, req.subject, req.body)
+
+
+@app.post("/integrations/emails/draft")
+def integrations_email_draft(req: EmailComposeReq) -> dict:
+    from integrations import google_auth  # noqa: PLC0415
+    if not google_auth.credentials_configured():
+        raise HTTPException(status_code=503, detail="Gmail not configured.")
+    handler = _get_gmail()
+    if handler is None:
+        raise HTTPException(status_code=503, detail="Gmail handler failed to initialise.")
+    return handler.create_draft(req.to, req.subject, req.body)
+
+
+class EventCreateReq(BaseModel):
+    summary: str
+    start_dt: str
+    end_dt: str
+    description: str = ""
+    location: str = ""
+
+
+@app.post("/integrations/events/create")
+def integrations_event_create(req: EventCreateReq) -> dict:
+    from integrations import google_auth  # noqa: PLC0415
+    if not google_auth.credentials_configured():
+        raise HTTPException(status_code=503, detail="Calendar not configured.")
+    handler = _get_calendar()
+    if handler is None:
+        raise HTTPException(status_code=503, detail="Calendar handler failed to initialise.")
+    return handler.create_event(req.summary, req.start_dt, req.end_dt,
+                                description=req.description, location=req.location)
 
 
 # ------------------------------------------------------------------

@@ -12,7 +12,7 @@ from core.jarvis.registry import ARIATool, register
 
 log = logging.getLogger(__name__)
 
-_API = ("http://export.arxiv.org/api/query"
+_API = ("https://export.arxiv.org/api/query"
         "?search_query={q}&start=0&max_results={n}&sortBy=submittedDate&sortOrder=descending")
 
 
@@ -24,7 +24,7 @@ async def search(q: str, max_results: int = 10) -> dict[str, Any]:
 
     url = _API.format(q=quote_plus(q), n=int(max_results))
     try:
-        async with httpx.AsyncClient(timeout=10.0) as client:
+        async with httpx.AsyncClient(timeout=10.0, follow_redirects=True) as client:
             r = await client.get(url)
             r.raise_for_status()
             feed = feedparser.parse(r.text)
