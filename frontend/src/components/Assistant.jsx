@@ -248,33 +248,6 @@ export function VoiceOrb({ state, onClick, onStop, wakeMode, error }) {
   );
 }
 
-// ==================== Citations ====================
-export const CITATIONS = {
-  '1': { title: 'CPFE Framework', meta: 'Pall, JBI 2025 · p. 4', body: 'Cross-Platform Fairness Evaluation: A Five-Axis Audit Framework for Transformer-Based Mental Health NLP. ECE = 0.087 on Twitter; recalibrated to 0.041 via isotonic regression.', link: 'arxiv.org/abs/24XX.XXXXX' },
-  '2': { title: 'IndiaFinBench', meta: 'Pall, EMNLP submission · p. 12', body: 'Hybrid BM25 + dense retrieval with hyphen-preserving tokenizer; RRF fusion (k=60) improves nDCG@10 by 18.4% on financial-document QA.', link: 'github.com/rajveerpall/IndiaFinBench' },
-  '3': { title: 'FL-Diabetes', meta: 'Pall, JBI 2025', body: 'Federated learning over diabetes registries; differential privacy budget ε=1.2 with negligible loss on AUROC (0.84 → 0.82).', link: 'arxiv.org/abs/24XX.XXXXX' },
-};
-
-export function CitationSup({ num }) {
-  const [show, setShow] = React.useState(false);
-  const cite = CITATIONS[num] || { title: 'Citation', meta: '', body: '', link: '' };
-  return (
-    <span style={{ position: 'relative', display: 'inline-block' }}>
-      <span className="cite-sup"
-        onMouseEnter={() => setShow(true)}
-        onMouseLeave={() => setShow(false)}>
-        {num}
-      </span>
-      <div className={`tooltip ${show ? 'show' : ''}`} style={{ bottom: '120%', left: '50%', transform: `${show ? 'translateX(-50%) translateY(0)' : 'translateX(-50%) translateY(4px)'}`, width: 280 }}>
-        <div className="t-title">{cite.title}</div>
-        <div className="t-meta">{cite.meta}</div>
-        <div className="t-body">{cite.body}</div>
-        <a className="t-link" href="#" onClick={(e) => e.preventDefault()}>→ {cite.link}</a>
-      </div>
-    </span>
-  );
-}
-
 // ==================== Typewriter ====================
 export function Typewriter({ text, speed = 14, onDone }) {
   const [n, setN] = React.useState(() => (typeof document !== 'undefined' && document.hidden) ? text.length : 0);
@@ -284,14 +257,9 @@ export function Typewriter({ text, speed = 14, onDone }) {
     return () => clearTimeout(t);
   }, [n, text, speed]);
   const sub = text.slice(0, n);
-  const parts = sub.split(/(\[\[\d+\]\])/g);
   return (
     <>
-      {parts.map((p, i) => {
-        const m = p.match(/^\[\[(\d+)\]\]$/);
-        if (m) return <CitationSup key={i} num={m[1]} />;
-        return <span key={i}>{p}</span>;
-      })}
+      <span>{sub}</span>
       {n < text.length && <span className="cursor" />}
     </>
   );
@@ -299,28 +267,23 @@ export function Typewriter({ text, speed = 14, onDone }) {
 
 // ==================== RenderText ====================
 export function RenderText({ text }) {
-  const parts = text.split(/(\[\[\d+\]\])/g);
-  return parts.map((p, i) => {
-    const m = p.match(/^\[\[(\d+)\]\]$/);
-    if (m) return <CitationSup key={i} num={m[1]} />;
-    const lines = p.split('\n');
-    return (
-      <React.Fragment key={i}>
-        {lines.map((line, li) => {
-          const segs = line.split(/(\*\*[^*]+\*\*)/g);
-          return (
-            <React.Fragment key={li}>
-              {segs.map((s, si) => {
-                const b = s.match(/^\*\*([^*]+)\*\*$/);
-                return b ? <strong key={si} style={{ color: 'var(--cyan)', fontWeight: 500 }}>{b[1]}</strong> : <span key={si}>{s}</span>;
-              })}
-              {li < lines.length - 1 && <br />}
-            </React.Fragment>
-          );
-        })}
-      </React.Fragment>
-    );
-  });
+  const lines = text.split('\n');
+  return (
+    <React.Fragment>
+      {lines.map((line, li) => {
+        const segs = line.split(/(\*\*[^*]+\*\*)/g);
+        return (
+          <React.Fragment key={li}>
+            {segs.map((s, si) => {
+              const b = s.match(/^\*\*([^*]+)\*\*$/);
+              return b ? <strong key={si} style={{ color: 'var(--cyan)', fontWeight: 500 }}>{b[1]}</strong> : <span key={si}>{s}</span>;
+            })}
+            {li < lines.length - 1 && <br />}
+          </React.Fragment>
+        );
+      })}
+    </React.Fragment>
+  );
 }
 
 // ==================== Chat ====================
