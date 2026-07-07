@@ -219,13 +219,14 @@ git clone https://github.com/Rajveer-code/aria-audit && pip install -e aria-audi
 git clone https://github.com/Rajveer-code/aria-assistant
 cd aria-assistant
 
-# Backend
+# Backend (hardened launcher: OS trust store TLS + OpenMP workaround —
+# a bare `uvicorn api.main:app` crashes at model load with OMP Error #15)
 pip install -r requirements.txt
-python -m uvicorn api.main:app --host 127.0.0.1 --port 8000
+python scripts/run_backend.py
 
 # Frontend (separate terminal)
 cd frontend && npm install && npm run dev
-# → http://localhost:5173
+# → http://localhost:3000
 ```
 
 Or use the one-shot launcher:
