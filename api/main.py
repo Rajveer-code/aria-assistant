@@ -472,8 +472,10 @@ async def query_stream(req: QueryRequest):
         sources: list[dict] = []
         retriever = _get_retriever()
         if retriever is not None:
+            # start/done are paired in try/finally: a retrieval failure must
+            # still close the tool phase or the UI waits on it forever.
+            yield f"data: {json.dumps({'tool': 'rag_search', 'phase': 'start'})}\n\n"
             try:
-                yield f"data: {json.dumps({'tool': 'rag_search', 'phase': 'start'})}\n\n"
                 results = await asyncio.to_thread(
                     retriever.retrieve, req.prompt, settings.rag_top_k_final
                 )
@@ -496,10 +498,12 @@ async def query_stream(req: QueryRequest):
                         "inline where relevant.\n\nCONTEXT:\n"
                         f"{context}\n\nQUESTION: {req.prompt}\n\nANSWER:"
                     )
-                yield f"data: {json.dumps({'tool': 'rag_search', 'phase': 'done'})}\n\n"
             except Exception as exc:  # noqa: BLE001
                 log.warning("Stream retrieval failed; continuing ungrounded: %s", exc)
                 gen_prompt = req.prompt
+                sources = []
+            finally:
+                yield f"data: {json.dumps({'tool': 'rag_search', 'phase': 'done'})}\n\n"
 
         # ── Real tool dispatch: the repo's deterministic intent router. When the
         # prompt matches a real tool (arxiv / web / wikipedia / memory / …), run
@@ -552,12 +556,17 @@ async def query_stream(req: QueryRequest):
         if req.run_audit and tokens:
             full = "".join(tokens)
             yield f"data: {json.dumps({'tool': 'get_audit_summary', 'phase': 'start'})}\n\n"
-            chunks = [(f"{s['source']}#{i}", s["text"]) for i, s in enumerate(sources)] or None
-            envelope = await asyncio.to_thread(
-                _audit, req.prompt, full, settings.llm_primary,
-                lambda p: llm.generate(p).text if llm else "",
-                chunks)
-            yield f"data: {json.dumps({'tool': 'get_audit_summary', 'phase': 'done'})}\n\n"
+            try:
+                chunks = [(f"{s['source']}#{i}", s["text"]) for i, s in enumerate(sources)] or None
+                envelope = await asyncio.to_thread(
+                    _audit, req.prompt, full, settings.llm_primary,
+                    lambda p: llm.generate(p).text if llm else "",
+                    chunks)
+            except Exception as exc:  # noqa: BLE001
+                log.warning("Stream audit failed; answer ships unaudited: %s", exc)
+                envelope = None
+            finally:
+                yield f"data: {json.dumps({'tool': 'get_audit_summary', 'phase': 'done'})}\n\n"
 
         yield f"data: {json.dumps({'done': True, 'audit': envelope})}\n\n"
 
