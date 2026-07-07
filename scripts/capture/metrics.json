@@ -1,0 +1,32 @@
+{
+  "webgl": true,
+  "idle": {
+    "fps": 49.4,
+    "avgMs": 20.23,
+    "maxMs": 36.9
+  },
+  "duringRetrieval": {
+    "fps": 60,
+    "avgMs": 16.66,
+    "maxMs": 47.6
+  },
+  "duringQuery": {
+    "fps": 59.6,
+    "avgMs": 16.78,
+    "maxMs": 24.8
+  },
+  "contrast": {
+    "inkOnVoid": 17.51,
+    "bg": "rgb(10, 11, 13)",
+    "ink": "rgb(238, 242, 247)"
+  },
+  "reducedMotion": {
+    "canvasMounted": false,
+    "staticCore": true,
+    "srLiveRegion": true
+  },
+  "keyboard": {
+    "paletteOpen": true,
+    "items": 12
+  }
+}

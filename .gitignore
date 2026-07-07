@@ -52,3 +52,9 @@ data/overrides.json
 data/rss.json
 data/notifications.sqlite
 data/flashcards.sqlite
+PLAN_*.md
+data/
+scripts/capture/node_modules/
+docs/captures/*.webm
+scripts/capture/*.log
+scripts/capture/*.err
