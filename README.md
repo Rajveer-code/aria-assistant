@@ -73,7 +73,7 @@ Most local AI setups are a chat box on top of Ollama. ARIA goes further on two a
   Qwen3 8B (Ollama) ──► RAG retrieval (BGE-M3 + BM25) ──► answer
       │
       ▼
-  AuditEnvelope (5-axis CPFE scores) ──► dashboard radar ──► you see it
+  AuditEnvelope (5-axis CPFE scores) ──► verdict chips on the core ──► you see it
 ```
 
 ---
@@ -128,31 +128,30 @@ Most local AI setups are a chat box on top of Ollama. ARIA goes further on two a
 
 ---
 
-## ✦ 10-page dashboard
+## ✦ The cognitive shell
 
-```
-┌─────────────────── WORKSPACE ────────────────────┐
-│  01  Audit Engine     Live 5-axis radar · drift bar · baseline comparison
-│  02  Conversation     RAG chat · citation popups · persisted history
-│  03  Inbox            Gmail threads · ARIA-summarized · OAuth guide
-│  04  Calendar         Google Calendar events · week view
-├─────────────────── RESEARCH ─────────────────────┤
-│  05  Evaluation       Full audit history · sparklines · CSV export
-│  06  Papers           Corpus manager · BGE-M3 chunks · PDF upload
-├─────────────────── TOOLS ────────────────────────┤
-│  07  Daily            Weather · live stats · timers · clipboard · memory
-│  08  Knowledge        Web · arXiv · Wikipedia · YouTube · RSS · REPL
-│  09  Power            Launcher · screen vision · GitHub · Obsidian · flashcards
-├─────────────────── SYSTEM ───────────────────────┤
-│  10  Settings         Effective config · per-key overrides · restart hints
-└──────────────────────────────────────────────────┘
-```
+No page navigation — one continuous mind. A camera-iris **Aperture Core** is the
+hero when idle (breathing, monochrome) and recedes upward once a conversation
+starts, so the answer takes the stage beneath it: **Question → live Thinking →
+Audit verdict → Answer**, set in a serif voice with mono telemetry.
+
+Real sources arrive as rank-assigned light-lanes into the core (dense + sparse
+braided, brightness = rerank score); on resolve the blades lock, a limbal seal
+sweeps once, and the answer crystallizes with its verdict chips (trust · CAL ·
+FTH · CON · EQT · ATR — unmeasured axes render an honest `—`, never a fake
+score).
+
+A quiet right-edge **Capability Dock** surfaces every integration — Knowledge,
+Corpus, Memory, Conscience, Email, Calendar, GitHub, Vision, Study, System,
+Eval, Settings — dim until genuinely configured, lit once real (⌘K / Ctrl-K
+opens the full command palette). Reduced-motion and WebGL-failure paths fall
+back to a static core; nothing ever crashes to a blank screen.
 
 ---
 
 ## ✦ 16 voice-triggered tools
 
-Speak to ARIA → tool runs → spoken response back. Every tool is also a clickable card in the dashboard.
+Speak to ARIA → tool runs → spoken response back. Every tool is also reachable from the Capability Dock or ⌘K palette.
 
 | # | Say this | What happens |
 |---|---|---|
@@ -263,9 +262,9 @@ If skipped, Inbox and Calendar pages show graceful 503 with setup instructions.
 ## ✦ Architecture
 
 ```
-┌──────────────────── Browser  (React 18 + Vite) ────────────────────────┐
-│  01·Audit  02·Chat  03·Inbox  04·Calendar  05·Eval   06·Papers          │
-│  07·Daily  08·Knowledge       09·Power     10·Settings                  │
+┌──────────────────── Browser  (React 18 + Vite, r3f cognitive shell) ────┐
+│  Aperture Core (mind)  ·  Dialogue (question→think→audit→answer)        │
+│  Capability Dock → 12 panels  ·  ⌘K Command Palette                     │
 └───────────────────────────┬────────────────────────────────────────────┘
                             │  HTTP REST · SSE streaming · WebSocket
 ┌──────────────────── FastAPI backend ───────────────────────────────────┐
