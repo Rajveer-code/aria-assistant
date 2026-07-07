@@ -26,6 +26,18 @@ from config.settings import settings
 log = logging.getLogger(__name__)
 
 
+def _load_bge_m3():
+    """Loader passed to GPUManager.acquire(BGE_M3, loader). Returns a BGE-M3
+    FlagModel exposing encode(return_dense/return_sparse)."""
+    from FlagEmbedding import BGEM3FlagModel  # noqa: PLC0415
+    try:
+        import torch  # noqa: PLC0415
+        use_fp16 = torch.cuda.is_available()
+    except Exception:  # noqa: BLE001
+        use_fp16 = False
+    return BGEM3FlagModel("BAAI/bge-m3", use_fp16=use_fp16)
+
+
 # ---------------------------------------------------------------------------
 # 1. PDF → Chunks
 # ---------------------------------------------------------------------------
@@ -93,8 +105,9 @@ def chunk_pdf(
                 chunk_index += 1
             i += chunk_size - overlap  # advance by (chunk_size - overlap)
 
+    n_pages = len(doc)
     doc.close()
-    log.info("chunk_pdf: '%s' → %d chunks across %d pages", Path(path).name, len(chunks), len(doc))
+    log.info("chunk_pdf: '%s' → %d chunks across %d pages", Path(path).name, len(chunks), n_pages)
     return chunks
 
 
@@ -160,7 +173,7 @@ def embed_chunks_bge_m3(
     dense_vectors: list[np.ndarray] = []
     sparse_dicts: list[dict[int, float]] = []
 
-    with manager.acquire(BGE_M3) as model:
+    with manager.acquire(BGE_M3, _load_bge_m3) as model:
         # model is a FlagModel / SentenceTransformer with encode_multi_formats
         for start in range(0, len(texts), batch_size):
             batch = texts[start : start + batch_size]

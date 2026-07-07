@@ -26,10 +26,21 @@ VISUAL_VECTOR_SIZE = 1024
 # Client
 # ---------------------------------------------------------------------------
 
+_CLIENT: "QdrantClient | None" = None
+
+
 def get_client() -> "QdrantClient":
-    """Return a QdrantClient backed by local on-disk storage."""
-    from qdrant_client import QdrantClient
-    return QdrantClient(path=settings.qdrant_path)
+    """Return a process-wide QdrantClient backed by local on-disk storage.
+
+    Local (path-based) Qdrant permits only ONE client per process, so this is a
+    singleton — shared by the retriever, ingest, and the papers/health endpoints.
+    Opening a second client would raise 'already accessed by another instance'.
+    """
+    global _CLIENT
+    if _CLIENT is None:
+        from qdrant_client import QdrantClient
+        _CLIENT = QdrantClient(path=settings.qdrant_path)
+    return _CLIENT
 
 
 # ---------------------------------------------------------------------------
@@ -159,12 +170,14 @@ def search_dense(
     top_k: int = 50,
 ) -> "list[ScoredPoint]":
     """Cosine nearest-neighbour search on the dense BGE-M3 index."""
-    return client.search(
+    # qdrant-client >=1.9 removed .search() in favour of .query_points().
+    return client.query_points(
         collection_name=settings.qdrant_collection_text,
-        query_vector=query_vector,
+        query=query_vector,
+        using="",  # default (unnamed) dense vector
         limit=top_k,
         with_payload=True,
-    )
+    ).points
 
 
 def search_sparse(
@@ -175,18 +188,46 @@ def search_sparse(
     """Sparse (SPLADE) search on the named 'sparse' vector index."""
     from qdrant_client import models
 
-    return client.search(
+    return client.query_points(
         collection_name=settings.qdrant_collection_text,
-        query_vector=models.NamedSparseVector(
-            name="sparse",
-            vector=models.SparseVector(
-                indices=list(query_sparse.keys()),
-                values=list(query_sparse.values()),
-            ),
+        query=models.SparseVector(
+            indices=list(query_sparse.keys()),
+            values=list(query_sparse.values()),
         ),
+        using="sparse",
         limit=top_k,
         with_payload=True,
-    )
+    ).points
+
+
+def count_chunks(client: "QdrantClient", source: str | None = None) -> int:
+    """Count text chunks in aria_text, optionally filtered to one source PDF.
+
+    Returns 0 if the collection does not exist yet (honest empty corpus).
+    """
+    from qdrant_client import models
+    col = settings.qdrant_collection_text
+    try:
+        if source is None:
+            return client.count(collection_name=col, exact=True).count
+        flt = models.Filter(must=[models.FieldCondition(
+            key="source", match=models.MatchValue(value=source))])
+        return client.count(collection_name=col, count_filter=flt, exact=True).count
+    except Exception:  # noqa: BLE001 — collection missing / store cold
+        return 0
+
+
+def delete_by_source(client: "QdrantClient", source: str) -> None:
+    """Remove all chunks for one source PDF (clean re-index on re-upload)."""
+    from qdrant_client import models
+    try:
+        client.delete(
+            collection_name=settings.qdrant_collection_text,
+            points_selector=models.FilterSelector(filter=models.Filter(must=[
+                models.FieldCondition(key="source", match=models.MatchValue(value=source))])),
+        )
+    except Exception:  # noqa: BLE001
+        pass
 
 
 def get_chunk(client: "QdrantClient", chunk_id: str) -> dict | None:

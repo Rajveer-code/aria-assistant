@@ -131,12 +131,13 @@ class HybridRetriever:
         after encoding so VRAM is free for any subsequent operations.
         """
         from core.gpu_manager import BGE_M3, get_manager
+        from rag.ingest import _load_bge_m3  # noqa: PLC0415 — shared loader
 
         manager = get_manager()
         dense_vec: np.ndarray | None = None
         sparse_dict: dict[int, float] = {}
 
-        with manager.acquire(BGE_M3) as model:
+        with manager.acquire(BGE_M3, _load_bge_m3) as model:
             try:
                 output = model.encode(
                     [query],
@@ -148,9 +149,9 @@ class HybridRetriever:
                 dense_list = output.get("dense_vecs", [])
                 sparse_list = output.get("lexical_weights", [])
 
-                if dense_list:
+                if len(dense_list) > 0:
                     dense_vec = np.asarray(dense_list[0], dtype=np.float32)
-                if sparse_list:
+                if len(sparse_list) > 0:
                     sparse_dict = {int(k): float(v) for k, v in sparse_list[0].items()}
             except Exception as exc:  # noqa: BLE001
                 log.error("embed_query failed: %s", exc)
