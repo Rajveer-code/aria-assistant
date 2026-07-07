@@ -102,6 +102,13 @@ export const captureScreenshot = (region, query) =>
     body: JSON.stringify({ region, query }),
   }).then(_json);
 
+export const analyzeImage = (file, query) => {
+  const form = new FormData();
+  form.append('file', file, file.name || 'image.png');
+  if (query) form.append('query', query);
+  return fetch(`${BASE}/tools/vision/analyze`, { method: 'POST', body: form }).then(_json);
+};
+
 export const githubList = () => fetch(`${BASE}/tools/github`).then(_json);
 
 export const githubAction = (action, repo, args) =>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <radialGradient id="core" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#eafffb"/>
+      <stop offset="55%" stop-color="#7fe8e0"/>
+      <stop offset="100%" stop-color="#2bb3ad" stop-opacity="0.12"/>
+    </radialGradient>
+    <radialGradient id="bg" cx="50%" cy="42%" r="68%">
+      <stop offset="0%" stop-color="#13181e"/>
+      <stop offset="100%" stop-color="#0a0b0d"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <g>
+    <path d="M651.36,236.64 L532.94,343.68 L549.86,282.20 L556.37,224.02 L563.52,180.39 Z" fill="#7fe8e0" fill-opacity="0.16" stroke="#7fe8e0" stroke-opacity="0.7" stroke-width="7.70" stroke-linejoin="round"/>
+    <path d="M676.13,329.26 L537.74,249.72 L601.44,246.82 L658.78,235.02 L702.48,228.35 Z" fill="#7fe8e0" fill-opacity="0.16" stroke="#7fe8e0" stroke-opacity="0.7" stroke-width="7.70" stroke-linejoin="round"/>
+    <path d="M595.69,381.45 L628.58,225.25 L651.02,284.93 L679.96,335.82 L699.81,375.33 Z" fill="#7fe8e0" fill-opacity="0.16" stroke="#7fe8e0" stroke-opacity="0.7" stroke-width="7.70" stroke-linejoin="round"/>
+    <path d="M521.21,321.07 L679.93,304.08 L630.10,343.87 L590.64,387.12 L559.20,418.21 Z" fill="#7fe8e0" fill-opacity="0.16" stroke="#7fe8e0" stroke-opacity="0.7" stroke-width="7.70" stroke-linejoin="round"/>
+    <path d="M555.61,231.58 L620.81,377.28 L567.58,342.18 L514.25,318.02 L474.97,297.73 Z" fill="#7fe8e0" fill-opacity="0.16" stroke="#7fe8e0" stroke-opacity="0.7" stroke-width="7.70" stroke-linejoin="round"/>
+    <circle cx="600" cy="300" r="46" fill="url(#core)"/>
+  </g>
+  <text x="600" y="520" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="58" fill="#eef3f0" letter-spacing="14">ARIA</text>
+  <text x="600" y="560" text-anchor="middle" font-family="ui-monospace, monospace" font-size="19" fill="#8b97a6" letter-spacing="8">PERSONAL INTELLIGENCE</text>
+</svg>

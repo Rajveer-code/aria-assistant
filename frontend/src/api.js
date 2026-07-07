@@ -35,8 +35,10 @@ export async function sendQuery(prompt, runAudit = true) {
 /**
  * Streaming SSE query.
  * onToken(token) called per token; onDone(auditEnvelope|null) called at end.
+ * opts.onSources(sources[]) — real retrieved chunks (BGE-M3 + RRF), if any.
+ * opts.onTool({tool, phase}) — a tool firing during the turn.
  */
-export async function sendQueryStream(prompt, onToken, onDone) {
+export async function sendQueryStream(prompt, onToken, onDone, opts = {}) {
   const res = await fetch(`${BASE}/query/stream`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -59,6 +61,8 @@ export async function sendQueryStream(prompt, onToken, onDone) {
       try {
         const data = JSON.parse(line.slice(6));
         if (data.error) throw new Error(data.error);
+        if (data.sources && opts.onSources) opts.onSources(data.sources);
+        if (data.tool && opts.onTool) opts.onTool({ tool: data.tool, phase: data.phase });
         if (data.token) onToken(data.token);
         if (data.done) onDone(data.audit ?? null);
       } catch (e) {
@@ -133,9 +137,9 @@ export async function getEvalHistory(n = 100) {
  * 503 → { status: 'not_configured', message, instructions }
  * 200 → { threads: [], count }
  */
-export async function getEmails(n = 8) {
+export async function getEmails(n = 8, q = '') {
   try {
-    const res = await fetch(`${BASE}/integrations/emails?n=${n}`);
+    const res = await fetch(`${BASE}/integrations/emails?n=${n}${q ? `&q=${encodeURIComponent(q)}` : ''}`);
     if (res.status === 503) {
       const body = await res.json().catch(() => ({}));
       return { status: 'not_configured', message: body.detail || 'Gmail not configured' };
@@ -165,6 +169,28 @@ export async function getEvents(date = 'today') {
     return { status: 'offline', events: [] };
   }
 }
+
+async function _postIntegration(path, payload) {
+  try {
+    const res = await fetch(`${BASE}${path}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (res.status === 503) {
+      const body = await res.json().catch(() => ({}));
+      return { status: 'not_configured', message: body.detail || 'Not configured' };
+    }
+    if (!res.ok) return { status: 'error' };
+    return res.json();
+  } catch {
+    return { status: 'offline' };
+  }
+}
+
+export const sendEmail = (to, subject, body) => _postIntegration('/integrations/emails/send', { to, subject, body });
+export const draftEmail = (to, subject, body) => _postIntegration('/integrations/emails/draft', { to, subject, body });
+export const createEvent = (summary, start_dt, end_dt, description = '', location = '') =>
+  _postIntegration('/integrations/events/create', { summary, start_dt, end_dt, description, location });
 
 // ---------------------------------------------------------------------------
 // RAG / Papers

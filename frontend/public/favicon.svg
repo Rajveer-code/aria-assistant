@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <defs>
+    <radialGradient id="core" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#eafffb"/>
+      <stop offset="55%" stop-color="#7fe8e0"/>
+      <stop offset="100%" stop-color="#2bb3ad" stop-opacity="0.12"/>
+    </radialGradient>
+    <radialGradient id="bg" cx="50%" cy="42%" r="68%">
+      <stop offset="0%" stop-color="#13181e"/>
+      <stop offset="100%" stop-color="#0a0b0d"/>
+    </radialGradient>
+  </defs>
+  <rect width="100" height="100" rx="22" fill="url(#bg)"/>
+  <g>
+    <path d="M59.54,38.23 L37.55,58.11 L40.69,46.69 L41.90,35.89 L43.23,27.79 Z" fill="#7fe8e0" fill-opacity="0.16" stroke="#7fe8e0" stroke-opacity="0.7" stroke-width="1.43" stroke-linejoin="round"/>
+    <path d="M64.14,55.43 L38.44,40.66 L50.27,40.12 L60.92,37.93 L69.03,36.69 Z" fill="#7fe8e0" fill-opacity="0.16" stroke="#7fe8e0" stroke-opacity="0.7" stroke-width="1.43" stroke-linejoin="round"/>
+    <path d="M49.20,65.13 L55.31,36.12 L59.48,47.20 L64.85,56.65 L68.54,63.99 Z" fill="#7fe8e0" fill-opacity="0.16" stroke="#7fe8e0" stroke-opacity="0.7" stroke-width="1.43" stroke-linejoin="round"/>
+    <path d="M35.37,53.91 L64.84,50.76 L55.59,58.15 L48.26,66.18 L42.42,71.95 Z" fill="#7fe8e0" fill-opacity="0.16" stroke="#7fe8e0" stroke-opacity="0.7" stroke-width="1.43" stroke-linejoin="round"/>
+    <path d="M41.76,37.29 L53.87,64.35 L43.98,57.83 L34.08,53.35 L26.78,49.58 Z" fill="#7fe8e0" fill-opacity="0.16" stroke="#7fe8e0" stroke-opacity="0.7" stroke-width="1.43" stroke-linejoin="round"/>
+    <circle cx="50" cy="50" r="8.5" fill="url(#core)"/>
+  </g>
+</svg>

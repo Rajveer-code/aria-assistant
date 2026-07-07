@@ -1,0 +1,574 @@
+/* =====================================================================
+   ARIA — Cognitive OS design system
+   Bespoke dark "personal intelligence" identity. One living accent.
+   The Aperture Core is the visual sovereign; everything here is restraint
+   arranged around it.
+   ===================================================================== */
+
+:root {
+  /* ---- The void (graphite ramp, never pure black) ---- */
+  --void-0: #07080a;
+  --void-1: #0a0b0d;
+  --void-2: #101216;
+  --void-3: #15181d;
+  --void-4: #1c2026;
+
+  /* ---- Glass surfaces (panels arranged around the core) ---- */
+  --glass:      rgba(20, 23, 28, 0.55);
+  --glass-2:    rgba(28, 32, 39, 0.62);
+  --glass-line: rgba(150, 170, 200, 0.10);
+  --glass-line-strong: rgba(160, 180, 210, 0.20);
+
+  /* ---- Ink ramp (dark-theme typography) ---- */
+  --ink-1: #eef2f7;   /* primary */
+  --ink-2: #c2cad6;
+  --ink-3: #8a93a3;   /* secondary / telemetry */
+  --ink-4: #5b6473;   /* faint */
+
+  /* ---- The living accent — intelligence acting ---- */
+  --accent:       #7fe8e0;   /* cyan-white signal */
+  --accent-bright:#bff4ef;
+  --accent-deep:  #2bb3ad;
+  --accent-dim:   rgba(127, 232, 224, 0.16);
+  --accent-glow:  rgba(127, 232, 224, 0.45);
+
+  /* ---- The conscience — the one warm intrusion ---- */
+  --conscience:     #e8722f;   /* burnt signal-orange */
+  --conscience-deep:#c0532a;
+  --conscience-glow:rgba(232, 114, 47, 0.40);
+
+  /* ---- Five audit axes (carry the site oscilloscope DNA) ---- */
+  --ax-calibration:  #4f7fd0;
+  --ax-faithfulness: #2fb0bd;
+  --ax-consistency:  #7a82d8;
+  --ax-equity:       #e8722f;
+  --ax-attribution:  #6fae5e;
+
+  /* ---- State ---- */
+  --good: #5fb98a;
+  --warn: #d8a23a;
+  --alarm: #e8533b;
+
+  /* legacy aliases used by reused sub-components */
+  --cyan: var(--accent);
+  --violet: var(--ax-consistency);
+  --green: var(--good);
+  --amber: var(--warn);
+  --danger: var(--alarm);
+  --text-1: var(--ink-1);
+  --text-2: var(--ink-2);
+  --text-3: var(--ink-3);
+  --line-soft: var(--glass-line);
+
+  /* ---- Type ---- */
+  --font-display: 'Newsreader', 'Source Serif Pro', Georgia, serif;
+  --font-body: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', 'JetBrains Mono', ui-monospace, monospace;
+
+  /* ---- Radii / shadow ---- */
+  --r-sm: 6px; --r-md: 10px; --r-lg: 14px; --r-xl: 20px;
+  --shadow-panel: 0 18px 60px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.4);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+* { box-sizing: border-box; }
+
+html, body, #root { height: 100%; margin: 0; }
+
+body {
+  background: var(--void-1);
+  color: var(--ink-1);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow: hidden;
+}
+
+/* Ambient void: faint vignette + instrument grid (subordinate to the core) */
+.os-void {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(120% 120% at 50% 42%, var(--void-2) 0%, var(--void-1) 45%, var(--void-0) 100%);
+  pointer-events: none;
+}
+.os-void::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(150,170,200,0.030) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(150,170,200,0.030) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(120% 120% at 50% 45%, #000 30%, transparent 78%);
+  -webkit-mask-image: radial-gradient(120% 120% at 50% 45%, #000 30%, transparent 78%);
+}
+.os-void::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 240px 60px rgba(0, 0, 0, 0.7);
+}
+
+/* The WebGL mind layer fills the viewport behind the HUD/dialogue */
+.mind-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+}
+.mind-layer canvas { display: block; }
+
+/* ---------------------------------------------------------------------
+   Shell scaffold — layers arranged AROUND the core (Law of the Core)
+   --------------------------------------------------------------------- */
+.shell {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  width: 100%;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  pointer-events: none; /* let core breathe; children re-enable */
+}
+.shell > * { pointer-events: auto; }
+
+/* HUD — ambient telemetry, top band, deliberately quiet */
+.hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 16px 24px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--ink-3);
+}
+.hud-brand { display: flex; align-items: center; gap: 11px; }
+.hud-brand .mark { width: 24px; height: 24px; display: block; }
+.hud-brand .name {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  color: var(--ink-1);
+}
+.hud-brand .sub { color: var(--ink-4); font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; }
+.hud-telemetry { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; justify-content: flex-end; }
+.hud-stat { display: inline-flex; align-items: baseline; gap: 6px; }
+.hud-stat .k { color: var(--ink-4); text-transform: uppercase; font-size: 9.5px; letter-spacing: 0.14em; }
+.hud-stat .v { color: var(--ink-2); }
+.hud-seal {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 4px 10px; border-radius: 100px;
+  border: 1px solid var(--glass-line-strong);
+  background: var(--glass);
+  color: var(--ink-2);
+  text-transform: uppercase; font-size: 9.5px; letter-spacing: 0.16em;
+}
+.dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent-glow); }
+.dot.off { background: var(--alarm); box-shadow: 0 0 8px rgba(232,83,59,0.5); }
+.dot.warn { background: var(--warn); box-shadow: none; }
+
+/* phase indicator — what the mind is doing right now */
+.phase-chip {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 5px 12px; border-radius: 100px;
+  border: 1px solid var(--glass-line);
+  background: var(--glass);
+  font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--ink-2);
+  transition: color 200ms, border-color 200ms;
+}
+.phase-chip[data-active="true"] { color: var(--accent-bright); border-color: var(--accent-glow); }
+.phase-chip[data-flagged="true"] { color: var(--conscience); border-color: var(--conscience-glow); }
+
+/* ---------------------------------------------------------------------
+   Dialogue — the conversation, lower-center, never occludes the core
+   --------------------------------------------------------------------- */
+/* The dialogue fills the region beneath the HUD; the conversation is one
+   continuous narrative that descends from the core (held in the upper-centre)
+   down to the prompt bar — Question → Thinking → Audit → Answer. */
+.dialogue {
+  width: min(720px, 92vw);
+  margin: 0 auto;
+  height: 100%;
+  min-height: 0;
+  padding: 0 16px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+}
+.narrative {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;  /* the turn begins just below the receded core and descends */
+  gap: 20px;
+  padding: 28vh 2px 8px;        /* starts beneath the core once it has receded up */
+  scrollbar-width: none;
+  mask-image: linear-gradient(180deg, transparent 0, #000 56px, #000 calc(100% - 18px), transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 56px, #000 calc(100% - 18px), transparent 100%);
+}
+.narrative::-webkit-scrollbar { display: none; }
+.turn { display: flex; flex-direction: column; gap: 6px; animation: rise 360ms var(--ease-out); }
+.turn .who {
+  font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.22em;
+  text-transform: uppercase; color: var(--ink-4);
+}
+.turn.user .who { color: var(--accent-deep); }
+/* the user speaks in quiet instrument type; ARIA answers in an editorial serif
+   voice — authored, not generated */
+.turn.user .body {
+  font-family: var(--font-mono); font-size: 12px; line-height: 1.5;
+  letter-spacing: 0.03em; color: var(--ink-3);
+}
+.turn.aria .body {
+  font-family: var(--font-display); font-size: 17px; line-height: 1.72;
+  letter-spacing: 0.004em; color: var(--ink-1); font-weight: 400;
+}
+.turn .body strong { color: var(--accent-bright); font-weight: 500; }
+
+/* an answer that crystallizes — emerges from the core's light */
+.turn.aria .body.crystallize { animation: crystallize 780ms var(--ease-out); }
+.turn.aria.flagged .body {
+  border-left: 2px solid var(--conscience);
+  padding-left: 12px;
+}
+.verdict {
+  margin-top: 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.06em;
+}
+.verdict .chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 8px; border-radius: 6px;
+  border: 1px solid var(--glass-line); background: var(--glass);
+  color: var(--ink-3);
+}
+.verdict .chip b { color: var(--ink-1); font-weight: 500; font-variant-numeric: tabular-nums; }
+.verdict .chip.flag { border-color: var(--conscience-glow); color: var(--conscience); }
+.verdict .chip.unmeasured { opacity: 0.5; }
+.verdict .chip.unmeasured b { color: var(--ink-4); }
+.verdict .composite { color: var(--ink-2); }
+.verdict .composite b { color: var(--accent-bright); }
+.verdict .src {
+  text-decoration: none; color: var(--ink-3); border-bottom: 1px dotted var(--ink-4);
+}
+
+/* The prompt bar — where you speak to the mind */
+.prompt-bar {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 14px 12px 18px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--glass-line-strong);
+  background: var(--glass-2);
+  backdrop-filter: blur(18px) saturate(1.1);
+  -webkit-backdrop-filter: blur(18px) saturate(1.1);
+  box-shadow: var(--shadow-panel);
+  transition: border-color 220ms, box-shadow 220ms;
+}
+.prompt-bar:focus-within {
+  border-color: var(--accent-glow);
+  box-shadow: var(--shadow-panel), 0 0 0 1px var(--accent-dim), 0 0 40px -8px var(--accent-glow);
+}
+.prompt-bar textarea {
+  flex: 1; background: transparent; border: none; outline: none; resize: none;
+  color: var(--ink-1); font-family: var(--font-body); font-size: 15px; line-height: 1.5;
+  max-height: 120px;
+}
+.prompt-bar textarea::placeholder { color: var(--ink-4); }
+.prompt-hint { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.14em; color: var(--ink-4); text-transform: uppercase; }
+
+/* ---------------------------------------------------------------------
+   Capability dock — ARIA's reach, discoverable without ⌘K. A quiet rail
+   on the right edge; summons the existing panels. Honest dim = unconfigured.
+   --------------------------------------------------------------------- */
+.cap-dock {
+  position: absolute;
+  right: 16px; top: 50%; transform: translateY(-50%);
+  display: flex; flex-direction: column; gap: 1px;
+  z-index: 3;
+}
+.cap-item {
+  display: flex; align-items: center; justify-content: flex-end; gap: 9px;
+  background: none; border: none; cursor: pointer;
+  padding: 5px 8px; border-radius: 8px;
+  color: var(--ink-3);
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.13em; text-transform: uppercase;
+  opacity: 0.5; transition: opacity 180ms, color 180ms, background 180ms;
+}
+.cap-item:hover { opacity: 1; color: var(--accent-bright); background: var(--glass); }
+.cap-item:focus-visible { outline: none; opacity: 1; color: var(--accent-bright); background: var(--glass); }
+.cap-item .cap-label { order: 1; }
+.cap-item .cap-dot { order: 2; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 6px var(--accent-glow); }
+.cap-item.dim { opacity: 0.26; }
+.cap-item.dim .cap-dot { background: var(--ink-4); box-shadow: none; }
+.cap-item.dim:hover { opacity: 0.62; color: var(--ink-2); }
+
+/* Vision panel drop zone */
+.vision-drop {
+  display: grid; place-items: center;
+  min-height: 120px; margin: 10px 0;
+  border: 1px dashed var(--glass-line-strong); border-radius: var(--r-md);
+  background: var(--glass); cursor: pointer;
+  transition: border-color 160ms, background 160ms;
+  overflow: hidden;
+}
+.vision-drop.over { border-color: var(--accent-glow); background: var(--glass-2); }
+.vision-hint { color: var(--ink-4); font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em; }
+.vision-thumb { max-width: 100%; max-height: 240px; display: block; border-radius: var(--r-sm); }
+.vision-clear { font-size: 11px; margin-bottom: 8px; }
+
+/* ---------------------------------------------------------------------
+   Buttons / pills (shared)
+   --------------------------------------------------------------------- */
+.btn {
+  font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 7px 13px; border-radius: var(--r-sm);
+  border: 1px solid var(--glass-line-strong); background: var(--glass);
+  color: var(--ink-2); cursor: pointer;
+  transition: all 160ms var(--ease-out);
+}
+.btn:hover { color: var(--ink-1); border-color: var(--accent-glow); }
+.btn:disabled { opacity: 0.4; cursor: default; }
+.btn-accent { background: var(--accent-dim); border-color: var(--accent-glow); color: var(--accent-bright); }
+.btn-icon {
+  width: 40px; height: 40px; flex-shrink: 0; display: grid; place-items: center;
+  border-radius: 50%; padding: 0;
+}
+
+.pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 9px; border-radius: 100px;
+  border: 1px solid var(--glass-line); background: var(--glass);
+  font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.1em;
+  color: var(--ink-3); text-transform: uppercase;
+}
+
+/* ---------------------------------------------------------------------
+   Summon panels — glass over the void, periphery, never over the core
+   --------------------------------------------------------------------- */
+.summon-scrim {
+  position: fixed; inset: 0; z-index: 40;
+  background: rgba(5, 6, 8, 0.42);
+  backdrop-filter: blur(2px);
+  animation: fade 200ms var(--ease-out);
+}
+.summon-panel {
+  position: fixed; top: 0; right: 0; z-index: 41;
+  height: 100%; width: min(540px, 96vw);
+  display: flex; flex-direction: column;
+  background: var(--glass-2);
+  backdrop-filter: blur(26px) saturate(1.15);
+  -webkit-backdrop-filter: blur(26px) saturate(1.15);
+  border-left: 1px solid var(--glass-line-strong);
+  box-shadow: var(--shadow-panel);
+  animation: slidein 320ms var(--ease-out);
+}
+.summon-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 22px; border-bottom: 1px solid var(--glass-line);
+}
+.summon-head .title { font-family: var(--font-display); font-size: 20px; font-weight: 500; color: var(--ink-1); }
+.summon-head .eyebrow { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent-deep); }
+.summon-body { flex: 1; overflow-y: auto; padding: 20px 22px; }
+
+/* ---------------------------------------------------------------------
+   Command palette — ⌘K summon
+   --------------------------------------------------------------------- */
+.palette-scrim {
+  position: fixed; inset: 0; z-index: 60;
+  background: rgba(5, 6, 8, 0.55);
+  backdrop-filter: blur(4px);
+  display: flex; align-items: flex-start; justify-content: center;
+  padding-top: 14vh;
+  animation: fade 160ms var(--ease-out);
+}
+.palette {
+  width: min(620px, 94vw);
+  border-radius: var(--r-lg);
+  border: 1px solid var(--glass-line-strong);
+  background: var(--glass-2);
+  backdrop-filter: blur(28px) saturate(1.2);
+  -webkit-backdrop-filter: blur(28px) saturate(1.2);
+  box-shadow: var(--shadow-panel), 0 0 60px -20px var(--accent-glow);
+  overflow: hidden;
+  animation: rise 220ms var(--ease-out);
+}
+.palette-input {
+  width: 100%; padding: 18px 20px; background: transparent; border: none; outline: none;
+  color: var(--ink-1); font-family: var(--font-body); font-size: 17px;
+  border-bottom: 1px solid var(--glass-line);
+}
+.palette-input::placeholder { color: var(--ink-4); }
+.palette-list { max-height: 46vh; overflow-y: auto; padding: 8px; }
+.palette-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 11px 14px; border-radius: var(--r-sm); cursor: pointer;
+  color: var(--ink-2);
+}
+.palette-item[data-active="true"] { background: var(--accent-dim); color: var(--accent-bright); }
+.palette-item .label { flex: 1; font-size: 14px; }
+.palette-item .kind { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-4); }
+.palette-foot {
+  display: flex; gap: 16px; padding: 10px 16px; border-top: 1px solid var(--glass-line);
+  font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.1em; color: var(--ink-4);
+}
+.palette-foot kbd {
+  font-family: var(--font-mono); background: var(--void-3); border: 1px solid var(--glass-line);
+  border-radius: 4px; padding: 1px 5px; color: var(--ink-3);
+}
+
+/* ---------------------------------------------------------------------
+   Voice orb (compact, sits in the prompt bar)
+   --------------------------------------------------------------------- */
+.orb {
+  position: relative; width: 40px; height: 40px; flex-shrink: 0;
+  border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+  border: 1px solid var(--glass-line-strong); background: var(--glass);
+  color: var(--ink-3); transition: all 200ms var(--ease-out);
+}
+.orb:hover { color: var(--accent); border-color: var(--accent-glow); }
+.orb.listening, .orb.speaking { color: var(--accent-bright); border-color: var(--accent-glow); box-shadow: 0 0 24px -4px var(--accent-glow); }
+.orb.processing { color: var(--accent); }
+.orb .ripple { position: absolute; inset: -1px; border-radius: 50%; border: 1px solid var(--accent-glow); animation: ripple 1.6s ease-out infinite; }
+
+/* ---------------------------------------------------------------------
+   Conscience / audit readout (dark, used in panel)
+   --------------------------------------------------------------------- */
+.axis-readout { display: flex; flex-direction: column; gap: 12px; }
+.axis-row { display: grid; grid-template-columns: 96px 1fr 38px; align-items: center; gap: 12px; }
+.axis-row .name { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); }
+.axis-row .track { height: 5px; border-radius: 100px; background: var(--void-3); overflow: hidden; }
+.axis-row .fill { height: 100%; border-radius: 100px; transition: width 700ms var(--ease-out); }
+.axis-row .val { font-family: var(--font-mono); font-size: 12px; text-align: right; color: var(--ink-1); font-variant-numeric: tabular-nums; }
+.axis-row.flagged .name, .axis-row.flagged .val { color: var(--conscience); }
+
+/* ---------------------------------------------------------------------
+   Scrollbars
+   --------------------------------------------------------------------- */
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-thumb { background: var(--void-4); border-radius: 100px; }
+*::-webkit-scrollbar-track { background: transparent; }
+
+/* ---------------------------------------------------------------------
+   Animations
+   --------------------------------------------------------------------- */
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slidein { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes ripple { from { transform: scale(1); opacity: 0.6; } to { transform: scale(1.7); opacity: 0; } }
+/* the answer emerges upward from the core's light (a mask-wipe), authorized —
+   not a fade-in */
+@keyframes crystallize {
+  0%   { opacity: 0; clip-path: inset(100% 0 0 0); transform: translateY(7px); filter: brightness(1.9); }
+  55%  { opacity: 1; }
+  100% { opacity: 1; clip-path: inset(0 0 0 0); transform: none; filter: none; }
+}
+.blink { animation: blink 1.3s steps(2, start) infinite; }
+@keyframes blink { 50% { opacity: 0.4; } }
+
+.thinking { display: inline-flex; align-items: center; gap: 11px; }
+.thinking-step {
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.2em;
+  text-transform: uppercase; color: var(--accent-bright);
+  animation: stepPulse 2.1s var(--ease-out) infinite;
+}
+@keyframes stepPulse { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+.thinking-dots { display: inline-flex; gap: 4px; align-items: center; }
+.thinking-dots span { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); opacity: 0.4; animation: tdot 1.2s infinite; }
+.thinking-dots span:nth-child(2) { animation-delay: 0.2s; }
+.thinking-dots span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes tdot { 0%, 60%, 100% { opacity: 0.25; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-3px); } }
+
+/* ---------------------------------------------------------------------
+   Reduced motion — the mind stills; nothing moves, everything legible
+   --------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* ---------------------------------------------------------------------
+   Mobile — layers reflow to a single column; core scales down
+   --------------------------------------------------------------------- */
+@media (max-width: 720px) {
+  .hud { padding: 12px 14px; font-size: 10px; }
+  .hud-brand .name { font-size: 15px; }
+  .hud-telemetry { display: none; }
+  .dialogue { width: 100%; padding: 0 10px 14px; }
+  .narrative { padding-top: 8vh; }
+  .cap-dock { display: none; }
+  .summon-panel { width: 100%; }
+  .palette { width: 96vw; }
+}
+
+/* Retrieval mote labels (drei Html) — the real chunk, named in space */
+.mote-label {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 2px 7px; border-radius: 5px;
+  background: rgba(10, 12, 15, 0.72);
+  border: 1px solid var(--glass-line-strong);
+  font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.04em;
+  color: var(--ink-2); white-space: nowrap;
+  transform: translateY(-14px);
+}
+.mote-label .src { color: var(--accent-bright); max-width: 130px; overflow: hidden; text-overflow: ellipsis; }
+.mote-label .pg { color: var(--ink-4); }
+.mote-label .sc { color: var(--ink-3); }
+
+/* Static core — reduced-motion / no-WebGL presence (calm, centered, still) */
+.static-core {
+  position: fixed; inset: 0; z-index: 1;
+  display: grid; place-items: center;
+  pointer-events: none;
+}
+.static-core .aperture-mark { filter: drop-shadow(0 0 60px var(--accent-glow)); }
+
+/* ---------------------------------------------------------------------
+   Generic summon-panel content utilities (Phase 2 feature panels)
+   --------------------------------------------------------------------- */
+.p-row {
+  display: flex; align-items: center; gap: 12px; padding: 11px 13px;
+  border: 1px solid var(--glass-line); border-radius: var(--r-sm);
+  background: var(--glass); margin-bottom: 8px;
+}
+.p-row .grow { flex: 1; min-width: 0; }
+.p-row .ttl { color: var(--ink-1); font-size: 13.5px; }
+.p-row .sub { color: var(--ink-3); font-size: 11px; font-family: var(--font-mono); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.p-row .time { color: var(--ink-4); font-family: var(--font-mono); font-size: 10px; flex-shrink: 0; }
+.p-empty { color: var(--ink-3); font-style: italic; padding: 8px 2px; }
+.p-note { color: var(--ink-4); font-size: 11px; font-family: var(--font-mono); margin-bottom: 12px; }
+.p-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.p-input {
+  width: 100%; padding: 10px 12px; border-radius: var(--r-sm);
+  border: 1px solid var(--glass-line-strong); background: var(--void-2);
+  color: var(--ink-1); font-family: var(--font-body); font-size: 13.5px; outline: none;
+}
+.p-input:focus { border-color: var(--accent-glow); }
+.p-field { display: flex; gap: 8px; margin-bottom: 12px; }
+.p-form { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+.p-textarea { resize: vertical; min-height: 96px; font-family: var(--font-body); line-height: 1.5; }
+.p-sublabel { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-4); margin-bottom: -4px; }
+.p-kv { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--glass-line); }
+.p-kv .k { color: var(--ink-3); font-family: var(--font-mono); font-size: 11px; }
+.p-kv .v { color: var(--ink-1); font-size: 13px; }
+.p-section { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-4); margin: 18px 0 10px; }
+.p-locked { opacity: 0.6; }
+.p-locked .ttl { color: var(--ink-3); }
+
+/* visually-hidden live region for screen readers */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+}
