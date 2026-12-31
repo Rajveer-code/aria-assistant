@@ -19,6 +19,9 @@ equity axis trips a disparate-impact alarm.
 - **Custom GLSL** — particle, lattice, and scan shaders
 - Static content — no backend required
 
+> The site shows no benchmark results, because the ARIA evaluation has not been
+> published yet. The scores in the scripted demos are made up, and the page says so.
+
 ## Develop
 
 ```bash
