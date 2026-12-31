@@ -1,6 +1,5 @@
 import React from 'react';
 import results from '../data/results.json';
-import CountUp from '../components/CountUp.jsx';
 
 // Act 5 — drift. The 3D world destabilises; this layer names what is happening.
 export default function DriftSection() {
@@ -17,20 +16,10 @@ export default function DriftSection() {
           A model can pass every check today and drift tomorrow. ARIA runs a
           Page-Hinkley change-point detector on every axis. Watch the apparatus:
           bias is injected, symmetry breaks, the equity axis sags — and the alarm
-          fires within <strong>{d.alarmWithin}</strong> prompts.
+          fires.
         </p>
 
         <div className="drift__readout panel">
-          <div>
-            <div className="drift__big">
-              <CountUp value={d.alarmWithin} /> prompts
-            </div>
-            <div className="t-tiny" style={{ marginTop: 6 }}>TIME TO DETECTION</div>
-          </div>
-          <div>
-            <div className="drift__big">t = {d.injectionAt}</div>
-            <div className="t-tiny" style={{ marginTop: 6 }}>BIAS INJECTED AT</div>
-          </div>
           <div>
             <div className="drift__big">δ {d.delta} · λ {d.lambda}</div>
             <div className="t-tiny" style={{ marginTop: 6 }}>CUSUM PARAMETERS</div>
@@ -40,7 +29,7 @@ export default function DriftSection() {
               ◤ EQUITY DRIFT — ALARM
             </div>
             <div className="t-tiny" style={{ marginTop: 6 }}>
-              Faithfulness alone never alarms
+              WHAT AN ALARM LOOKS LIKE
             </div>
           </div>
         </div>

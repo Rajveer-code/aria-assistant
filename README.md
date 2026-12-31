@@ -39,7 +39,7 @@ watch the `AuditEnvelope` assemble until the equity alarm fires) and **Ask It
 Three Ways** (one question asked three ways, answers cluster by meaning or
 fracture as semantic entropy rises).
 
-**Live demo:** https://aria-assistant.vercel.app
+**Live demo:** https://aria-assistant-mu.vercel.app
 &nbsp;·&nbsp; **Run locally:** `cd site && npm install && npm run dev`
 
 Built with Vite · React · react-three-fiber · GSAP · custom GLSL. One shared
@@ -305,6 +305,6 @@ The citable contribution is in the aria-audit package.
 
 MIT License · **Rajveer Singh Pall** · `rajveerpall04@gmail.com`
 
-[aria-audit research package](https://github.com/Rajveer-code/aria-audit) · [aria-audit-bench dataset](https://huggingface.co/datasets/rajveerpall/aria-audit-bench)
+[aria-audit research package](https://github.com/Rajveer-code/aria-audit)
 
 </div>

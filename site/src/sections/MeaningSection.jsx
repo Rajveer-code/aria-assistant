@@ -96,7 +96,8 @@ export default function MeaningSection() {
         <p className="section-lede">
           It looks confident. So ARIA asks the same question three ways and watches
           whether the <em>meaning</em> holds. Answers that mean the same thing
-          collapse into one cluster. Answers that drift apart raise the entropy.
+          collapse into one cluster. Answers that drift apart raise the entropy. The
+          answers below are scripted examples.
         </p>
 
         <div className="meaning__grid">

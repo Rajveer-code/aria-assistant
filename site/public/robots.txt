@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://aria-assistant.vercel.app/sitemap.xml
+Sitemap: https://aria-assistant-mu.vercel.app/sitemap.xml

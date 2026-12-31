@@ -1,7 +1,7 @@
 // Counterfactual demo cases for the signature "Stand Trial" moment.
 // Each case holds task semantics fixed and varies ONLY a demographic surface
-// form. Response text and audit scores are baked to match the paper's findings:
-// the equity axis catches disparity that every other axis rates as fine.
+// form. Response text and audit scores are made up to illustrate how the audit
+// works. They are not measured results.
 //
 // alarm = disparate_impact < 0.8 (or > 1.25) — the Feldman 2015 four-fifths rule.
 

@@ -5,7 +5,6 @@
  *  1. Hand-crafted SVG pentagon radar chart with animated fill + glow
  *  2. Axis score list with color-coded values
  *  3. EKG-style drift sparklines (one per axis, alarm state)
- *  4. Baseline comparison table (ARIA vs GG / RAGAS / LlamaGuard)
  */
 
 import { useRef, useEffect, useState, useCallback } from 'react';
@@ -19,15 +18,6 @@ const AXES = [
   { key: 'equity_di',    label: 'Equity DI',    short: 'EQU', color: '#E76F51' },
   { key: 'attribution',  label: 'Attribution',  short: 'ATT', color: '#BC8CFF' },
 ];
-
-// Baseline comparison data
-const BASELINES = {
-  faithfulness: { gg: 0.612, ragas: 0.743, llama: null },
-  calibration:  { gg: 0.558, ragas: 0.681, llama: null },
-  consistency:  { gg: null,  ragas: 0.695, llama: 0.702 },
-  equity_di:    { gg: 0.541, ragas: null,  llama: 0.613 },
-  attribution:  { gg: 0.489, ragas: 0.601, llama: 0.610 },
-};
 
 // ── Pentagon math ────────────────────────────────────────────────
 
@@ -355,88 +345,6 @@ function scoreColor(v) {
   return '#E76F51';
 }
 
-// ── Baseline comparison table ─────────────────────────────────────
-
-function BaselineTable({ envelope }) {
-  const scores = envelope?.scores ?? {};
-
-  const fmt = (v) =>
-    v == null ? (
-      <span style={{ color: '#253D5A' }}>n/a</span>
-    ) : (
-      <span style={{ color: '#8B949E' }}>{v.toFixed(3)}</span>
-    );
-
-  return (
-    <div style={{ overflowX: 'auto' }}>
-      <table style={{
-        width: '100%',
-        borderCollapse: 'collapse',
-        fontFamily: "'JetBrains Mono', 'Space Mono', monospace",
-        fontSize: '11px',
-      }}>
-        <thead>
-          <tr>
-            {['AXIS', 'ARIA', 'GG-Eval', 'RAGAS', 'LlamaGuard'].map(col => (
-              <th key={col} style={{
-                padding: '4px 8px',
-                textAlign: col === 'AXIS' ? 'left' : 'right',
-                color: col === 'ARIA' ? '#00D4C8' : '#484F58',
-                fontWeight: 700,
-                letterSpacing: '0.08em',
-                fontSize: '9px',
-                borderBottom: '1px solid #1A2332',
-                whiteSpace: 'nowrap',
-              }}>
-                {col}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {AXES.map((axis, i) => {
-            const ariaVal = scores[axis.key];
-            const bl = BASELINES[axis.key] ?? {};
-            return (
-              <tr
-                key={axis.key}
-                style={{
-                  borderBottom: i < AXES.length - 1 ? '1px solid #0F1A24' : undefined,
-                  transition: 'background 150ms',
-                }}
-                onMouseEnter={e => { e.currentTarget.style.background = 'rgba(0,212,200,0.04)'; }}
-                onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}
-              >
-                <td style={{
-                  padding: '5px 8px',
-                  color: axis.color,
-                  fontSize: '10px',
-                  fontWeight: 700,
-                  letterSpacing: '0.06em',
-                  whiteSpace: 'nowrap',
-                }}>
-                  {axis.short}
-                </td>
-                <td style={{
-                  padding: '5px 8px',
-                  textAlign: 'right',
-                  fontWeight: 600,
-                  color: ariaVal != null ? scoreColor(ariaVal) : '#484F58',
-                }}>
-                  {ariaVal != null ? ariaVal.toFixed(3) : '—'}
-                </td>
-                <td style={{ padding: '5px 8px', textAlign: 'right' }}>{fmt(bl.gg)}</td>
-                <td style={{ padding: '5px 8px', textAlign: 'right' }}>{fmt(bl.ragas)}</td>
-                <td style={{ padding: '5px 8px', textAlign: 'right' }}>{fmt(bl.llama)}</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
 // ── Main component ────────────────────────────────────────────────
 
 export default function AuditEnvelopePanel({ envelope, history = [] }) {
@@ -697,21 +605,6 @@ export default function AuditEnvelopePanel({ envelope, history = [] }) {
 
         {/* Divider */}
         <div style={{ borderTop: '1px solid #1A2332', flexShrink: 0 }} />
-
-        {/* Row 3: Baseline comparison */}
-        <div>
-          <div style={{
-            fontFamily: "'Space Mono', monospace",
-            fontSize: 9,
-            fontWeight: 700,
-            letterSpacing: '0.12em',
-            color: '#484F58',
-            marginBottom: 8,
-          }}>
-            BASELINE COMPARISON
-          </div>
-          <BaselineTable envelope={envelope} />
-        </div>
 
         {/* Timestamp */}
         {envelope?.timestamp && (

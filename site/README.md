@@ -17,7 +17,7 @@ equity axis trips a disparate-impact alarm.
   morphs across eight acts
 - **GSAP ScrollTrigger + Lenis** — smooth scroll choreography
 - **Custom GLSL** — particle, lattice, and scan shaders
-- Baked real numbers from the ARIA paper — no backend required
+- Static content — no backend required
 
 ## Develop
 

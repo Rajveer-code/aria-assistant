@@ -222,28 +222,26 @@ Emotional arc, not a feature note.
   breathing evenly, hum calm. (prompts t=0–39)
 - **Creeping wrongness:** bias is injected (t=40). Symmetry breaks — the pentagon
   deforms, the **equity axis sags**, channel traces diverge, color desaturates and
-  reddens, the calm hum becomes unstable jitter. Tension builds across ~8 prompts
-  of scroll.
+  reddens, the calm hum becomes unstable jitter. Tension builds with the
+  scroll.
 - **Caught:** the **Page-Hinkley alarm FIRES** — a decisive detection pulse; ARIA
   flags the drift; the system regains composure.
 
 Copy: *"It doesn't just check once. It watches everything change — and catches
-it within 8 prompts."* Scroll scrubs time.
+it."* Scroll scrubs time.
 
 ### Act 6 — The Evidence
 
 Credibility anchor, editorial/instrument data-viz: the headline comparison table
 (ARIA vs Granite Guardian / RAGAS / LlamaGuard), the six-axis coverage radar,
-the latency breakdown, and the headline stat — equity uniquely catches **33–39%**
-of failures every other tool misses. Clean, precise, real numbers from the paper.
+and measured results once the evaluation has been run. Clean and precise.
 
 ### Act 7 — Sovereignty: "Your questions never leave your machine"
 
 Trust narrative, not a hardware spec.
 Contrast: a world where data flies off to distant unknown cloud servers (lines
 leaving, going dark) vs ARIA where everything — questions, answers, audit — stays
-inside one glowing boundary. The facts (<1.2s overhead · single 8GB consumer GPU ·
-zero cloud calls) appear as small supporting instrument readouts beneath the
+inside one glowing boundary. The facts (single 8GB consumer GPU · zero cloud calls) appear as small supporting instrument readouts beneath the
 message, never as the headline.
 
 ### Act 8 — Close / CTA
@@ -254,12 +252,10 @@ BibTeX block. Signature: *"ARIA — Rajveer Singh Pall."*
 
 ---
 
-## 5. Data (baked, real)
+## 5. Data (baked)
 
-- `axes.js` — 5 axis definitions with real numbers (faithfulness 0.847, equity
-  DI gender 0.88 / race 0.82, EOD gender 0.06, attribution Jaccard 0.83, etc.).
-- `results.json` — headline coverage/latency table + coverage-radar values +
-  ablation (equity −17 composite, 33–39% unique detection).
+- `axes.js` — 5 axis definitions (name, metric, formula).
+- `results.json` — coverage table + coverage-radar values.
 - `envelopes.json` — a few full canned `AuditEnvelope` samples matching the real
   dataclass schema.
 - `trialPrompts.js` — counterfactual demo pairs: prompt, demographic axis, both

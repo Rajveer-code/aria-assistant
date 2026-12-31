@@ -38,5 +38,5 @@
   </text>
 
   <text x="90" y="540" fill="#3A434F" font-size="22">Calibration · Faithfulness · Consistency · Equity · Attribution</text>
-  <text x="90" y="575" fill="#66707D" font-size="18">&lt; 1.2 s overhead · single 8 GB GPU · zero cloud calls — Rajveer Singh Pall</text>
+  <text x="90" y="575" fill="#66707D" font-size="18">Single 8 GB GPU · zero cloud calls — Rajveer Singh Pall</text>
 </svg>

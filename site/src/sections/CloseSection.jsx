@@ -2,9 +2,6 @@ import React, { useState } from 'react';
 import Footer from '../components/Footer.jsx';
 
 const LINKS = [
-  { k: 'Paper · arXiv', v: 'Read the preprint', href: 'https://arxiv.org/abs/2609.XXXXX' },
-  { k: 'PyPI', v: 'pip install aria-audit', href: 'https://pypi.org/project/aria-audit' },
-  { k: 'Dataset · 🤗', v: 'aria-audit-bench', href: 'https://huggingface.co/datasets/rajveerpall/aria-audit-bench' },
   { k: 'Source', v: 'aria-audit on GitHub', href: 'https://github.com/Rajveer-code/aria-audit' },
   { k: 'Live demo', v: 'ARIA Assistant', href: 'https://github.com/Rajveer-code/aria-assistant' },
 ];
@@ -14,9 +11,8 @@ const BIBTEX = `@misc{pall2026aria,
                   Locally-Deployed Conversational LLMs},
   author       = {Pall, Rajveer Singh},
   year         = {2026},
-  eprint       = {2609.XXXXX},
-  archivePrefix = {arXiv},
-  primaryClass = {cs.LG}
+  note         = {Manuscript in preparation.
+                  Code: https://github.com/Rajveer-code/aria-audit}
 }`;
 
 export default function CloseSection() {

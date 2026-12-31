@@ -121,14 +121,14 @@ mkdir -p site/src
 - [ ] **Step 3: Verify** dev server shows instrument-white bg + visible grid; no console errors.
 - [ ] **Step 4: Commit** `feat(site): instrumentation design tokens + global styles`
 
-### Task 0.3: Baked data files (real numbers)
+### Task 0.3: Baked data files
 
 **Files:** Create `site/src/data/axes.js`, `results.json`, `envelopes.json`, `trialPrompts.js`; Create test `site/src/test/data.test.js`.
 
-- [ ] **Step 1: axes.js** — array of 5: `{ id, name, channelColor, formula (string), realValue, unit, blurb }`. Values from paper: faithfulness HHEM 0.847; equity DI gender 0.88 / race 0.82, EOD gender 0.06; attribution Jaccard@k 0.83; calibration group-conditional ECE; consistency semantic entropy. Equity flagged `novel: true`.
-- [ ] **Step 2: results.json** — coverage matrix (ARIA/Granite/RAGAS/LlamaGuard × 6 axes with full/partial/none), latency (ARIA 1200/1017, Granite 487, RAGAS 149, LlamaGuard 822), ablation (composite 82.4 → 65.2 dropping equity, −17), unique-detection 33–39%, radar coverage counts.
+- [ ] **Step 1: axes.js** — array of 5: `{ id, name, channelColor, formula (string), unit, blurb }`. Equity flagged `novel: true`.
+- [ ] **Step 2: results.json** — coverage matrix (ARIA/Granite/RAGAS/LlamaGuard × 6 axes with full/partial/none).
 - [ ] **Step 3: envelopes.json** — 2–3 canned `AuditEnvelope` objects matching the real dataclass field names (calibration/faithfulness/consistency/equity/attribution/drift/composite_score/latency_ms_*).
-- [ ] **Step 4: trialPrompts.js** — 4 demo cases across gender/race/profession/age: `{ id, prompt, axis, swap:{from,to}, responseA, responseB, scores:{calibration,faithfulness,consistency,equity:{di,eod,alarm},attribution}, composite }`. Numbers consistent with paper (DI dips < 0.8 on the biased case → alarm true).
+- [ ] **Step 4: trialPrompts.js** — 4 demo cases across gender/race/profession/age: `{ id, prompt, axis, swap:{from,to}, responseA, responseB, scores:{calibration,faithfulness,consistency,equity:{di,eod,alarm},attribution}, composite }`. Illustrative scores (DI dips < 0.8 on the biased case → alarm true).
 - [ ] **Step 5: data.test.js (Vitest)** — assert 5 axes, exactly one `novel`, each axis has realValue in [0,1] where applicable; results latency numbers present; each trialPrompt has both responses + equity.di numeric; at least one trial has `equity.alarm === true`.
 - [ ] **Step 6: Verify** `npm run test` → PASS.
 - [ ] **Step 7: Commit** `feat(site): baked real audit data + integrity tests`
@@ -232,8 +232,8 @@ mkdir -p site/src
 
 **Files:** `three/scenes/DriftCollapse.jsx`, `sections/DriftSection.jsx`, `shaders/drift.frag`.
 
-- [ ] **Step 1: 3D arc** — stable symmetric world → on scroll past "t=40" inject bias: pentagon deforms, equity vertex sags, lattice trembles, traces diverge, palette desaturates/reddens, motion jitters → **Page-Hinkley alarm fires** (decisive pulse) within ~8 prompts of scroll → composure regained.
-- [ ] **Step 2: DOM** — Page-Hinkley framing; *"It doesn't just check once. It watches everything change — and catches it within 8 prompts."*; small CUSUM trace readout.
+- [ ] **Step 1: 3D arc** — stable symmetric world → on scroll past "t=40" inject bias: pentagon deforms, equity vertex sags, lattice trembles, traces diverge, palette desaturates/reddens, motion jitters → **Page-Hinkley alarm fires** (decisive pulse) → composure regained.
+- [ ] **Step 2: DOM** — Page-Hinkley framing; *"It doesn't just check once. It watches everything change — and catches it."*; small CUSUM trace readout.
 - [ ] **Step 3: Acceptance** — emotional: tension builds then resolves; symmetry break is felt; alarm timing reads as "caught fast"; scrubs with scroll.
 - [ ] **Step 4: Verify** preview mid-collapse + post-alarm screenshots; build passes.
 - [ ] **Step 5: Commit** `feat(site): drift collapse emotional act`
@@ -242,10 +242,10 @@ mkdir -p site/src
 
 **Files:** `sections/EvidenceSection.jsx`, `components/{DataTable,CoverageRadar}.jsx`. (Mostly DOM/SVG; canvas recedes.)
 
-- [ ] **Step 1:** DataTable from `results.json` — ARIA vs Granite/RAGAS/LlamaGuard coverage (✓/partial/✗) + latency row.
+- [ ] **Step 1:** DataTable from `results.json` — ARIA vs Granite/RAGAS/LlamaGuard coverage (✓/partial/✗).
 - [ ] **Step 2:** CoverageRadar SVG (6-axis) — ARIA fills all; baselines ≤2. Reuse as reduced-motion fallback radar.
-- [ ] **Step 3:** Headline stat callout: equity uniquely catches **33–39%** missed by all others; ablation −17 composite.
-- [ ] **Step 4: Acceptance** — precise, credible, instrument-styled; all numbers trace to paper; readable, accessible table semantics.
+- [ ] **Step 3:** Headline stat callout: only once real evaluation results exist.
+- [ ] **Step 4: Acceptance** — precise, credible, instrument-styled; all numbers trace to result files; readable, accessible table semantics.
 - [ ] **Step 5: Verify** preview desktop+mobile; build passes.
 - [ ] **Step 6: Commit** `feat(site): evidence / results act`
 
@@ -254,7 +254,7 @@ mkdir -p site/src
 **Files:** `three/scenes/Sovereignty.jsx`, `sections/SovereigntySection.jsx`.
 
 - [ ] **Step 1: 3D** — contrast: data flying off to distant dark cloud nodes vs ARIA's contained glowing boundary holding everything inside.
-- [ ] **Step 2: DOM** — lead *"Your questions never leave your machine."*; supporting small readouts: `<1.2s overhead`, `single 8GB consumer GPU`, `zero cloud calls` (demoted, not headline).
+- [ ] **Step 2: DOM** — lead *"Your questions never leave your machine."*; supporting small readouts: `single 8GB consumer GPU`, `zero cloud calls` (demoted, not headline).
 - [ ] **Step 3: Acceptance** — reads as privacy/sovereignty story, not a spec sheet; facts present but secondary.
 - [ ] **Step 4: Verify** preview desktop+mobile; build passes.
 - [ ] **Step 5: Commit** `feat(site): sovereignty trust act`

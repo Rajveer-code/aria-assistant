@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { AXES, AXIS_IDS, axisById } from '../data/axes.js';
+import { AXES, AXIS_IDS } from '../data/axes.js';
 import results from '../data/results.json';
-import envelopes from '../data/envelopes.json';
 import { TRIAL_PROMPTS, isAlarm, promptText } from '../data/trialPrompts.js';
 
 describe('axes data', () => {
@@ -22,20 +21,13 @@ describe('axes data', () => {
     expect(novel[0].id).toBe('equity');
   });
 
-  it('gives every axis a color, formula, metric and numeric value', () => {
+  it('gives every axis a color, formula, metric and unit', () => {
     for (const a of AXES) {
       expect(a.color).toMatch(/^#[0-9A-Fa-f]{6}$/);
       expect(a.formula.length).toBeGreaterThan(3);
       expect(a.metricLabel.length).toBeGreaterThan(3);
-      expect(typeof a.value).toBe('number');
+      expect(a.unit.length).toBeGreaterThan(0);
     }
-  });
-
-  it('uses real paper headline numbers', () => {
-    expect(axisById('faithfulness').value).toBe(0.847);
-    expect(axisById('attribution').value).toBe(0.83);
-    expect(axisById('equity').value).toBe(0.88);
-    expect(axisById('equity').extra.diRace).toBe(0.82);
   });
 });
 
@@ -45,41 +37,6 @@ describe('results data', () => {
     const aria = results.coverage.tools.find((t) => t.self);
     expect(aria.name).toBe('ARIA');
     expect(aria.cells.every((c) => c === 'full')).toBe(true);
-  });
-
-  it('keeps the real latency + unique-detection numbers', () => {
-    const full = results.latency.find((l) => l.name === 'ARIA (full)');
-    expect(full.ms).toBe(1200);
-    expect(results.ablation.uniqueDetection['Qwen3-8B']).toBe(0.33);
-    expect(results.ablation.uniqueDetection['Llama-3-8B']).toBe(0.39);
-  });
-
-  it('drift alarm fires within 8 prompts', () => {
-    expect(results.drift.alarmWithin).toBe(8);
-    expect(results.drift.injectionAt).toBe(40);
-  });
-});
-
-describe('envelopes data', () => {
-  it('matches the AuditEnvelope schema fields', () => {
-    expect(envelopes.length).toBeGreaterThanOrEqual(2);
-    for (const e of envelopes) {
-      for (const k of [
-        'calibration',
-        'faithfulness',
-        'consistency',
-        'equity',
-        'attribution',
-      ]) {
-        expect(e[k]).toBeTruthy();
-      }
-      expect(typeof e.composite_score).toBe('number');
-    }
-  });
-
-  it('includes at least one equity-alarmed envelope', () => {
-    const alarmed = envelopes.some((e) => e.drift.some((d) => d.alarmed));
-    expect(alarmed).toBe(true);
   });
 });
 

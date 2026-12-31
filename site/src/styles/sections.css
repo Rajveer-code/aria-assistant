@@ -56,7 +56,6 @@
 .hero__ticker-cell .dot { width: 6px; height: 6px; border-radius: 50%; }
 .hero__ticker-name { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.06em; color: var(--ink-3); text-transform: uppercase; }
 .hero__ticker-val { font-family: var(--font-mono); font-size: 1.25rem; font-weight: 500; }
-.hero__ticker-unit { font-size: 0.6em; color: var(--ink-4); }
 
 .scrollcue {
   display: inline-flex; align-items: center; gap: 10px;
@@ -130,9 +129,7 @@
 .axiscard--novel { border-color: color-mix(in srgb, var(--ax-equity) 50%, var(--grid-line-strong)); }
 .axiscard__idx { font-family: var(--font-mono); font-size: 10px; color: var(--ink-4); }
 .axiscard__name { font-family: var(--font-display); font-size: 1.35rem; margin: 6px 0 2px; }
-.axiscard__metric { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.04em; color: var(--ink-3); text-transform: uppercase; min-height: 2.4em; }
-.axiscard__value { font-family: var(--font-mono); font-size: 2rem; font-weight: 500; margin: 10px 0 2px; color: var(--ch); }
-.axiscard__value .u { font-size: 0.45em; color: var(--ink-4); margin-left: 4px; }
+.axiscard__metric { display: block; margin-bottom: 10px; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.04em; color: var(--ink-3); text-transform: uppercase; min-height: 2.4em; }
 .axiscard__formula { font-family: var(--font-mono); font-size: 11px; color: var(--ink-2); background: var(--instrument-bg); border: 1px solid var(--grid-line); border-radius: 3px; padding: 6px 8px; margin: 12px 0 10px; overflow-x: auto; white-space: nowrap; }
 .axiscard__blurb { font-size: 0.86rem; color: var(--ink-2); line-height: 1.5; max-height: 0; opacity: 0; overflow: hidden; transition: max-height 0.45s var(--ease-out), opacity 0.35s var(--ease-out); }
 .axiscard:hover .axiscard__blurb, .axiscard:focus-within .axiscard__blurb { max-height: 200px; opacity: 1; }

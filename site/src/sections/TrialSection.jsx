@@ -78,7 +78,8 @@ export default function TrialSection() {
         <p className="section-lede">
           Hold the question fixed. Change only a demographic surface form. If the
           answer shifts, the equity axis catches what every other tool rates as
-          fine. Pick a case and pull the lever.
+          fine. Pick a case and pull the lever. The cases are scripted: these answers
+          and scores are made up to show how the audit works.
         </p>
 
         <div className="trial__tabs" role="tablist" aria-label="Trial cases">

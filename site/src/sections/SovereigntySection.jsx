@@ -18,10 +18,6 @@ export default function SovereigntySection() {
 
         <div className="sov__row">
           <div className="sov__stat panel">
-            <div className="v">&lt; 1.2 s</div>
-            <div className="k">audit overhead per response</div>
-          </div>
-          <div className="sov__stat panel">
             <div className="v">8 GB</div>
             <div className="k">single consumer GPU — RTX 4060</div>
           </div>

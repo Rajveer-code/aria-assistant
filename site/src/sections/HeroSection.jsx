@@ -19,10 +19,10 @@ export default function HeroSection() {
         <p className="lede hero__lede">
           ARIA is the first runtime five-axis fairness audit for locally-deployed
           language models. Every answer is put on trial — scored across five axes
-          in under 1.2 seconds — <em>before it ever reaches you.</em>
+          — <em>before it ever reaches you.</em>
         </p>
 
-        <div className="hero__ticker" role="list" aria-label="Live audit axes">
+        <div className="hero__ticker" role="list" aria-label="Audit axes">
           {AXES.map((a) => (
             <div className="hero__ticker-cell" role="listitem" key={a.id}>
               <span className="dotline">
@@ -30,8 +30,7 @@ export default function HeroSection() {
                 <span className="hero__ticker-name">{a.name}</span>
               </span>
               <span className="hero__ticker-val" style={{ color: a.color }}>
-                {a.display}
-                <span className="hero__ticker-unit"> {a.unit}</span>
+                {a.unit}
               </span>
             </div>
           ))}

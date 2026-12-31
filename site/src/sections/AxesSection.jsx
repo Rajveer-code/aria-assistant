@@ -1,6 +1,5 @@
 import React from 'react';
 import { AXES } from '../data/axes.js';
-import CountUp from '../components/CountUp.jsx';
 
 // Act 3 — the five axes, interactive. Hover/focus reveals formula + blurb.
 export default function AxesSection() {
@@ -33,10 +32,6 @@ export default function AxesSection() {
               </span>
               <h3 className="axiscard__name">{a.name}</h3>
               <span className="axiscard__metric">{a.metricLabel}</span>
-              <div className="axiscard__value">
-                <CountUp value={a.value} decimals={a.value < 1 ? 2 : 0} duration={1200} />
-                <span className="u">{a.unit}</span>
-              </div>
               <code className="axiscard__formula">{a.formula}</code>
               <p className="axiscard__blurb">{a.blurb}</p>
               <span className="axiscard__ref">{a.ref}</span>
